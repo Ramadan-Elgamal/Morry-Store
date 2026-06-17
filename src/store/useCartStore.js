@@ -43,21 +43,15 @@ export const useCartStore = create(
 
       clearCart: () => set({ items: [] }),
 
-      // ── Derived ─────────────────────────────────────────────
-      get itemCount() {
-        return get().items.reduce((sum, i) => sum + i.quantity, 0)
-      },
-
-      get subtotal() {
-        return get().items.reduce(
-          (sum, i) => sum + i.product.price * i.quantity,
-          0
-        )
-      },
+      // ── Helpers (plain functions, not JS getters — those are stripped by Zustand) ──
+      // Use these via: useCartStore.getState().getItemCount()
+      // Or compute inline from `items` in your components (preferred).
+      getItemCount: () => get().items.reduce((sum, i) => sum + i.quantity, 0),
+      getSubtotal: () =>
+        get().items.reduce((sum, i) => sum + i.product.price * i.quantity, 0),
     }),
     {
       name: 'morry-cart',
-      // Only persist items array — not derived getters
       partialize: (state) => ({ items: state.items }),
     }
   )
