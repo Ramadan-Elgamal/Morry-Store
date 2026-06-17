@@ -52,19 +52,14 @@ export default function AdminLayout() {
       >
         {/* Logo */}
         <div
-          className="h-16 flex items-center gap-3 px-6 border-b"
+          className="h-16 flex items-center px-6 border-b"
           style={{ borderColor: 'var(--morry-outline-variant)' }}
         >
-          <div
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-white font-extrabold"
-            style={{ background: 'var(--morry-primary)' }}
-          >
-            M
-          </div>
-          <div>
-            <p className="font-bold text-sm" style={{ color: 'var(--morry-on-surface)', fontFamily: 'Plus Jakarta Sans, sans-serif' }}>Morry Admin</p>
-            <p className="text-xs" style={{ color: 'var(--morry-on-surface-variant)' }}>Store Manager</p>
-          </div>
+          <img 
+            src="/logo.png" 
+            alt="Morry Admin Logo" 
+            className="h-10 w-auto object-contain" 
+          />
         </div>
 
         {/* Nav */}

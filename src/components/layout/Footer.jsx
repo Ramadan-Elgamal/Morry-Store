@@ -15,18 +15,11 @@ export default function Footer() {
           {/* Brand */}
           <div className="md:col-span-2">
             <Link to="/" className="flex items-center gap-2 mb-3">
-              <div
-                className="w-8 h-8 rounded-lg flex items-center justify-center text-white font-extrabold"
-                style={{ background: 'var(--color-primary)' }}
-              >
-                M
-              </div>
-              <span
-                className="font-extrabold text-lg"
-                style={{ color: 'var(--color-on-surface)', fontFamily: 'Plus Jakarta Sans, sans-serif' }}
-              >
-                Morry
-              </span>
+              <img 
+                src="/logo.png" 
+                alt="Morry Logo" 
+                className="h-10 w-auto object-contain" 
+              />
             </Link>
             <p
               className="text-sm leading-relaxed max-w-xs"

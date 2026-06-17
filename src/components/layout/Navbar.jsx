@@ -35,18 +35,11 @@ export default function Navbar() {
         <div className="max-w-[1280px] mx-auto px-4 md:px-10 h-16 flex items-center justify-between">
           {/* Logo */}
           <Link to="/" className="flex items-center gap-2 group">
-            <div
-              className="w-9 h-9 rounded-xl flex items-center justify-center text-white font-extrabold text-lg transition-transform duration-200 group-hover:scale-110"
-              style={{ background: 'var(--color-primary)' }}
-            >
-              M
-            </div>
-            <span
-              className="font-extrabold text-xl tracking-tight"
-              style={{ color: 'var(--color-on-surface)', fontFamily: 'Plus Jakarta Sans, sans-serif' }}
-            >
-              Morry
-            </span>
+            <img 
+              src="/logo.png" 
+              alt="Morry Logo" 
+              className="h-12 w-auto object-contain transition-transform duration-200 group-hover:scale-105" 
+            />
           </Link>
 
           {/* Desktop Nav */}
