@@ -1,0 +1,229 @@
+import { useState, useEffect } from 'react'
+import { useParams, Link } from 'react-router-dom'
+import { ShoppingBag, ArrowLeft, Minus, Plus, Star, Package } from 'lucide-react'
+import { useProduct } from '@/hooks/useProducts'
+import { useCartStore } from '@/store/useCartStore'
+import { formatPrice, CATEGORY_LABELS } from '@/lib/utils'
+
+const CATEGORY_GRADIENTS = {
+  puzzle: 'from-orange-100 to-amber-200',
+  blocks: 'from-teal-100 to-cyan-200',
+  memory: 'from-purple-100 to-pink-200',
+  coloring: 'from-yellow-100 to-lime-200',
+}
+
+const CATEGORY_EMOJI = {
+  puzzle: '🧩', blocks: '🧱', memory: '🃏', coloring: '🎨',
+}
+
+export default function ProductDetailPage() {
+  const { slug } = useParams()
+  const { product, loading } = useProduct(slug)
+  const addItem = useCartStore((s) => s.addItem)
+
+  const [quantity, setQuantity] = useState(1)
+  const [activeImage, setActiveImage] = useState(0)
+  const [added, setAdded] = useState(false)
+
+  useEffect(() => {
+    setActiveImage(0)
+    setQuantity(1)
+  }, [slug])
+
+  async function handleAddToCart() {
+    addItem(product, quantity)
+    setAdded(true)
+    setTimeout(() => setAdded(false), 2000)
+  }
+
+  if (loading) {
+    return (
+      <div className="morry-container py-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-12 animate-pulse">
+          <div className="aspect-square rounded-3xl" style={{ background: 'var(--morry-surface-container)' }} />
+          <div className="space-y-4">
+            {[80, 60, 40, 90, 50].map((w, i) => (
+              <div key={i} className="h-5 rounded-xl" style={{ width: `${w}%`, background: 'var(--morry-surface-container)' }} />
+            ))}
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  if (!product) {
+    return (
+      <div className="morry-container py-24 text-center">
+        <Package size={56} className="mx-auto mb-5" style={{ color: 'var(--morry-on-surface-variant)' }} />
+        <h1 className="font-bold text-2xl mb-3" style={{ color: 'var(--morry-on-surface)' }}>Product not found</h1>
+        <Link to="/shop" className="inline-flex items-center gap-2 text-sm font-semibold" style={{ color: 'var(--morry-primary)' }}>
+          <ArrowLeft size={14} /> Back to shop
+        </Link>
+      </div>
+    )
+  }
+
+  const hasImages = product.images && product.images.length > 0
+
+  return (
+    <div className="morry-container py-10">
+      {/* Breadcrumb */}
+      <nav className="flex items-center gap-2 mb-8 text-sm">
+        <Link to="/shop" className="font-semibold hover:text-[var(--morry-primary)] transition-colors flex items-center gap-1" style={{ color: 'var(--morry-on-surface-variant)' }}>
+          <ArrowLeft size={14} /> Shop
+        </Link>
+        <span style={{ color: 'var(--morry-outline)' }}>/</span>
+        <span className="font-semibold" style={{ color: 'var(--morry-on-surface)' }}>{product.name}</span>
+      </nav>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-16">
+        {/* Images */}
+        <div className="space-y-3">
+          <div
+            className="aspect-square rounded-3xl overflow-hidden"
+            style={{ background: 'var(--morry-surface-container)', boxShadow: 'var(--morry-shadow-md)' }}
+          >
+            {hasImages ? (
+              <img
+                src={product.images[activeImage]}
+                alt={product.name}
+                className="w-full h-full object-cover transition-opacity duration-300"
+              />
+            ) : (
+              <div className={`w-full h-full bg-gradient-to-br ${CATEGORY_GRADIENTS[product.category] || 'from-orange-100 to-amber-200'} flex items-center justify-center text-8xl`}>
+                {CATEGORY_EMOJI[product.category] || '🎮'}
+              </div>
+            )}
+          </div>
+
+          {/* Thumbnails */}
+          {hasImages && product.images.length > 1 && (
+            <div className="flex gap-2">
+              {product.images.map((img, i) => (
+                <button
+                  key={i}
+                  onClick={() => setActiveImage(i)}
+                  className={`w-16 h-16 rounded-xl overflow-hidden border-2 transition-all ${
+                    activeImage === i ? 'scale-105' : 'opacity-60 hover:opacity-100'
+                  }`}
+                  style={{ borderColor: activeImage === i ? 'var(--morry-primary)' : 'transparent' }}
+                >
+                  <img src={img} alt={`View ${i + 1}`} className="w-full h-full object-cover" />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Details */}
+        <div className="flex flex-col">
+          {/* Badges */}
+          <div className="flex items-center gap-2 mb-4">
+            <span
+              className="px-3 py-1 rounded-full text-xs font-bold"
+              style={{ background: 'var(--morry-secondary-container)', color: 'var(--morry-on-secondary-container)' }}
+            >
+              {CATEGORY_LABELS[product.category] || product.category}
+            </span>
+            {product.age_range && (
+              <span
+                className="px-3 py-1 rounded-full text-xs font-bold"
+                style={{ background: 'var(--morry-surface-container)', color: 'var(--morry-on-surface)' }}
+              >
+                {product.age_range} years
+              </span>
+            )}
+            {product.is_featured && (
+              <span
+                className="px-3 py-1 rounded-full text-xs font-bold text-white"
+                style={{ background: 'var(--morry-accent)' }}
+              >
+                ⭐ Featured
+              </span>
+            )}
+          </div>
+
+          {/* Title */}
+          <h1
+            className="font-extrabold mb-3 leading-tight"
+            style={{
+              fontSize: 'clamp(1.75rem, 3vw, 2.25rem)',
+              color: 'var(--morry-on-surface)',
+              fontFamily: 'Plus Jakarta Sans, sans-serif',
+            }}
+          >
+            {product.name}
+          </h1>
+
+          {/* Stars */}
+          <div className="flex items-center gap-1.5 mb-4">
+            {[1, 2, 3, 4, 5].map((s) => (
+              <Star key={s} size={16} fill="#e8b059" strokeWidth={0} style={{ color: '#e8b059' }} />
+            ))}
+            <span className="text-sm ml-1" style={{ color: 'var(--morry-on-surface-variant)' }}>5.0</span>
+          </div>
+
+          {/* Price */}
+          <p
+            className="font-extrabold text-3xl mb-6"
+            style={{ color: 'var(--morry-primary)', fontFamily: 'Plus Jakarta Sans, sans-serif' }}
+          >
+            {formatPrice(product.price)}
+          </p>
+
+          {/* Description */}
+          <p
+            className="text-base leading-relaxed mb-8"
+            style={{ color: 'var(--morry-on-surface-variant)' }}
+          >
+            {product.description}
+          </p>
+
+          {/* Quantity */}
+          <div className="flex items-center gap-4 mb-5">
+            <span className="text-sm font-semibold" style={{ color: 'var(--morry-on-surface)' }}>Quantity</span>
+            <div
+              className="flex items-center gap-3 rounded-xl px-4 py-2"
+              style={{ background: 'var(--morry-surface-container)' }}
+            >
+              <button
+                onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                className="w-7 h-7 rounded-lg flex items-center justify-center transition-colors hover:bg-[var(--morry-surface-high)]"
+                style={{ background: 'var(--morry-surface-lowest)' }}
+              >
+                <Minus size={14} style={{ color: 'var(--morry-on-surface)' }} />
+              </button>
+              <span className="w-6 text-center font-bold" style={{ color: 'var(--morry-on-surface)' }}>{quantity}</span>
+              <button
+                onClick={() => setQuantity((q) => Math.min(product.stock_quantity, q + 1))}
+                className="w-7 h-7 rounded-lg flex items-center justify-center transition-colors hover:bg-[var(--morry-surface-high)]"
+                style={{ background: 'var(--morry-surface-lowest)' }}
+              >
+                <Plus size={14} style={{ color: 'var(--morry-on-surface)' }} />
+              </button>
+            </div>
+            <span className="text-xs" style={{ color: 'var(--morry-on-surface-variant)' }}>
+              {product.stock_quantity} in stock
+            </span>
+          </div>
+
+          {/* Add to cart */}
+          <button
+            id={`add-to-cart-detail-${product.slug}`}
+            onClick={handleAddToCart}
+            disabled={product.stock_quantity === 0}
+            className={`flex items-center justify-center gap-3 w-full py-4 rounded-2xl text-white font-bold text-base transition-all hover:scale-[1.02] active:scale-[0.98] btn-bounce disabled:opacity-50 disabled:cursor-not-allowed ${added ? 'scale-[0.98]' : ''}`}
+            style={{ background: added ? 'var(--morry-tertiary)' : 'var(--morry-primary)' }}
+          >
+            <ShoppingBag size={20} />
+            {product.stock_quantity === 0
+              ? 'Out of Stock'
+              : added
+              ? '✓ Added to Cart!'
+              : 'Add to Cart'}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}

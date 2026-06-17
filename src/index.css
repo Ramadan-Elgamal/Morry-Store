@@ -1,0 +1,249 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap');
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ── Morry Design System Tokens ─────────────────────────── */
+:root {
+  /* Colours — Morry brand palette */
+  --morry-primary:            #974725;
+  --morry-primary-container:  #d97b54;
+  --morry-on-primary:         #ffffff;
+  --morry-on-primary-container: #531a00;
+  --morry-inverse-primary:    #ffb598;
+
+  --morry-secondary:          #406467;
+  --morry-on-secondary:       #ffffff;
+  --morry-secondary-container: #c3eaed;
+  --morry-on-secondary-container: #466a6d;
+
+  --morry-tertiary:           #006a64;
+  --morry-on-tertiary:        #ffffff;
+  --morry-tertiary-container: #16a59c;
+  --morry-on-tertiary-container: #003330;
+
+  --morry-surface:            #fbf9f8;
+  --morry-surface-dim:        #dbd9d9;
+  --morry-surface-bright:     #fbf9f8;
+  --morry-surface-lowest:     #ffffff;
+  --morry-surface-low:        #f5f3f3;
+  --morry-surface-container:  #efeded;
+  --morry-surface-high:       #eae8e7;
+  --morry-surface-highest:    #e4e2e2;
+  --morry-on-surface:         #1b1c1c;
+  --morry-on-surface-variant: #55433c;
+  --morry-inverse-surface:    #303030;
+  --morry-inverse-on-surface: #f2f0f0;
+
+  --morry-outline:            #88736b;
+  --morry-outline-variant:    #dbc1b8;
+
+  --morry-error:              #ba1a1a;
+  --morry-on-error:           #ffffff;
+  --morry-error-container:    #ffdad6;
+  --morry-on-error-container: #93000a;
+
+  /* Accent gold for badges / stars */
+  --morry-accent:             #e8b059;
+
+  /* Typography */
+  --font-morry: 'Plus Jakarta Sans', sans-serif;
+
+  /* Shadows — soft teal-tinted ambient */
+  --morry-shadow-sm:   0 2px 8px rgba(45, 81, 84, 0.06);
+  --morry-shadow-md:   0 8px 30px rgba(45, 81, 84, 0.08);
+  --morry-shadow-lg:   0 16px 50px rgba(45, 81, 84, 0.12);
+  --morry-shadow-hover: 0 12px 40px rgba(45, 81, 84, 0.14);
+
+  /* ── Map Morry tokens → shadcn CSS vars ─────────────────── */
+  --background:              var(--morry-surface);
+  --foreground:              var(--morry-on-surface);
+  --card:                    var(--morry-surface-lowest);
+  --card-foreground:         var(--morry-on-surface);
+  --popover:                 var(--morry-surface-lowest);
+  --popover-foreground:      var(--morry-on-surface);
+  --primary:                 var(--morry-primary-container);
+  --primary-foreground:      var(--morry-on-primary);
+  --secondary:               var(--morry-secondary-container);
+  --secondary-foreground:    var(--morry-on-secondary-container);
+  --muted:                   var(--morry-surface-container);
+  --muted-foreground:        var(--morry-on-surface-variant);
+  --accent:                  var(--morry-surface-high);
+  --accent-foreground:       var(--morry-on-surface);
+  --destructive:             var(--morry-error);
+  --border:                  var(--morry-outline-variant);
+  --input:                   var(--morry-surface-container);
+  --ring:                    var(--morry-primary-container);
+  --radius:                  0.75rem;
+
+  /* Sidebar */
+  --sidebar:                 var(--morry-surface-low);
+  --sidebar-foreground:      var(--morry-on-surface);
+  --sidebar-primary:         var(--morry-primary-container);
+  --sidebar-primary-foreground: var(--morry-on-primary);
+  --sidebar-accent:          var(--morry-surface-container);
+  --sidebar-accent-foreground: var(--morry-on-surface);
+  --sidebar-border:          var(--morry-outline-variant);
+  --sidebar-ring:            var(--morry-primary-container);
+}
+
+@theme inline {
+  --font-sans: var(--font-morry);
+  --font-heading: var(--font-morry);
+
+  /* Shadcn theme mappings */
+  --color-background:              var(--background);
+  --color-foreground:              var(--foreground);
+  --color-card:                    var(--card);
+  --color-card-foreground:         var(--card-foreground);
+  --color-popover:                 var(--popover);
+  --color-popover-foreground:      var(--popover-foreground);
+  --color-primary:                 var(--primary);
+  --color-primary-foreground:      var(--primary-foreground);
+  --color-secondary:               var(--secondary);
+  --color-secondary-foreground:    var(--secondary-foreground);
+  --color-muted:                   var(--muted);
+  --color-muted-foreground:        var(--muted-foreground);
+  --color-accent:                  var(--accent);
+  --color-accent-foreground:       var(--accent-foreground);
+  --color-destructive:             var(--destructive);
+  --color-border:                  var(--border);
+  --color-input:                   var(--input);
+  --color-ring:                    var(--ring);
+  --color-sidebar:                 var(--sidebar);
+  --color-sidebar-foreground:      var(--sidebar-foreground);
+  --color-sidebar-primary:         var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent:          var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border:          var(--sidebar-border);
+  --color-sidebar-ring:            var(--sidebar-ring);
+
+  /* Morry-specific Tailwind colours */
+  --color-morry-primary:           var(--morry-primary);
+  --color-morry-secondary:         var(--morry-secondary);
+  --color-morry-accent:            var(--morry-accent);
+  --color-morry-surface:           var(--morry-surface);
+  --color-morry-on-surface:        var(--morry-on-surface);
+
+  /* Border radii */
+  --radius-sm:  calc(var(--radius) * 0.5);
+  --radius-md:  calc(var(--radius) * 0.75);
+  --radius-lg:  var(--radius);
+  --radius-xl:  calc(var(--radius) * 1.5);
+  --radius-2xl: calc(var(--radius) * 2);
+  --radius-full: 9999px;
+}
+
+/* ── Base Styles ─────────────────────────────────────────── */
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    box-sizing: border-box;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-morry);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  html {
+    @apply font-sans;
+  }
+
+  /* Smooth scroll */
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--morry-surface-container);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--morry-outline);
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--morry-primary-container);
+  }
+}
+
+/* ── Morry Utility Classes ───────────────────────────────── */
+@layer utilities {
+  .morry-shadow-sm   { box-shadow: var(--morry-shadow-sm); }
+  .morry-shadow-md   { box-shadow: var(--morry-shadow-md); }
+  .morry-shadow-lg   { box-shadow: var(--morry-shadow-lg); }
+  .morry-shadow-hover { box-shadow: var(--morry-shadow-hover); }
+
+  .text-primary-brand    { color: var(--morry-primary); }
+  .bg-primary-brand      { background: var(--morry-primary); }
+  .border-primary-brand  { border-color: var(--morry-primary); }
+
+  .text-secondary-brand  { color: var(--morry-secondary); }
+  .bg-secondary-brand    { background: var(--morry-secondary); }
+
+  .card-lift {
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .card-lift:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--morry-shadow-hover);
+  }
+
+  .btn-bounce:hover {
+    animation: btnBounce 0.4s ease;
+  }
+
+  /* Container */
+  .morry-container {
+    max-width: 1280px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 40px;
+    padding-right: 40px;
+  }
+  @media (max-width: 768px) {
+    .morry-container {
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+  }
+}
+
+/* ── Animations ──────────────────────────────────────────── */
+@keyframes btnBounce {
+  0%, 100% { transform: scale(1); }
+  30%       { transform: scale(1.08); }
+  60%       { transform: scale(0.96); }
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes slideInRight {
+  from { opacity: 0; transform: translateX(40px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.92); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+.animate-fade-in-up    { animation: fadeInUp    0.5s ease forwards; }
+.animate-fade-in       { animation: fadeIn      0.4s ease forwards; }
+.animate-slide-in-right { animation: slideInRight 0.4s ease forwards; }
+.animate-scale-in      { animation: scaleIn     0.35s ease forwards; }
