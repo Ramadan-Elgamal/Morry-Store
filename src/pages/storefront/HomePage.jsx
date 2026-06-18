@@ -2,6 +2,8 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, ShieldCheck, Truck, Star, Sparkles } from 'lucide-react'
 import { useProducts } from '@/hooks/useProducts'
 import ProductCard from '@/components/product/ProductCard'
+import HeroCarousel from '@/components/storefront/HeroCarousel'
+import FAQSection from '@/components/storefront/FAQSection'
 
 const CATEGORIES = [
   {
@@ -54,105 +56,16 @@ const TRUST_POINTS = [
 
 export default function HomePage() {
   const { products, loading } = useProducts()
+  // Sort by sales_count descending to get best sellers, fallback to is_featured or id
+  const bestSellers = [...products]
+    .sort((a, b) => (b.sales_count || 0) - (a.sales_count || 0))
+    .slice(0, 5)
   const featured = products.filter((p) => p.is_featured).slice(0, 4)
 
   return (
     <div>
-      {/* ── Hero ─────────────────────────────────────────────── */}
-      <section className="relative overflow-hidden min-h-[90vh] flex items-center">
-        {/* Background decoration */}
-        <div className="absolute inset-0 pointer-events-none overflow-hidden">
-          <div
-            className="absolute -top-24 -right-24 w-[500px] h-[500px] rounded-full opacity-20"
-            style={{ background: 'radial-gradient(circle, var(--morry-primary-container), transparent 70%)' }}
-          />
-          <div
-            className="absolute -bottom-24 -left-24 w-[400px] h-[400px] rounded-full opacity-15"
-            style={{ background: 'radial-gradient(circle, var(--morry-secondary-container), transparent 70%)' }}
-          />
-          {/* Floating emojis */}
-          {['🧩', '🎨', '🧱', '🃏', '⭐', '🌈'].map((emoji, i) => (
-            <span
-              key={i}
-              className="absolute text-3xl select-none animate-bounce"
-              style={{
-                top: `${15 + i * 13}%`,
-                right: `${5 + (i % 3) * 8}%`,
-                animationDelay: `${i * 0.4}s`,
-                animationDuration: '3s',
-                opacity: 0.6,
-              }}
-            >
-              {emoji}
-            </span>
-          ))}
-        </div>
-
-        <div className="morry-container relative z-10 py-20">
-          <div className="max-w-2xl">
-            <div
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold mb-6 animate-fade-in"
-              style={{
-                background: 'var(--morry-secondary-container)',
-                color: 'var(--morry-on-secondary-container)',
-              }}
-            >
-              <Sparkles size={14} />
-              Premium kids' games, delivered to your home
-            </div>
-
-            <h1
-              className="font-extrabold leading-tight mb-6 animate-fade-in-up"
-              style={{
-                fontSize: 'clamp(2.5rem, 6vw, 4rem)',
-                color: 'var(--morry-on-surface)',
-                fontFamily: 'Plus Jakarta Sans, sans-serif',
-                letterSpacing: '-0.02em',
-                animationDelay: '0.1s',
-              }}
-            >
-              Games that make<br />
-              <span style={{ color: 'var(--morry-primary)' }}>little minds</span> grow.
-            </h1>
-
-            <p
-              className="text-lg leading-relaxed mb-8 max-w-xl animate-fade-in-up"
-              style={{
-                color: 'var(--morry-on-surface-variant)',
-                animationDelay: '0.2s',
-              }}
-            >
-              Thoughtfully curated puzzles, building blocks, and creative kits
-              for kids aged 1–10. Because the best toy is one that teaches while it plays.
-            </p>
-
-            <div
-              className="flex flex-wrap gap-4 animate-fade-in-up"
-              style={{ animationDelay: '0.3s' }}
-            >
-              <Link
-                id="hero-shop-btn"
-                to="/shop"
-                className="flex items-center gap-2 px-7 py-3.5 rounded-2xl text-white font-bold text-base transition-all hover:scale-105 active:scale-95 btn-bounce morry-shadow-md"
-                style={{ background: 'var(--morry-primary)' }}
-              >
-                Shop Now <ArrowRight size={18} />
-              </Link>
-              <a
-                href="#categories"
-                className="flex items-center gap-2 px-7 py-3.5 rounded-2xl font-bold text-base transition-all hover:scale-105 border"
-                style={{
-                  color: 'var(--morry-secondary)',
-                  borderColor: 'var(--morry-outline-variant)',
-                  background: 'var(--morry-surface-lowest)',
-                }}
-              >
-                Browse Categories
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* ── Hero Carousel ─────────────────────────────────────────────── */}
+      <HeroCarousel products={bestSellers} loading={loading} />
 
       {/* ── Categories ────────────────────────────────────────── */}
       <section id="categories" className="morry-container pb-20">
@@ -332,33 +245,75 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* ── FAQ Section ───────────────────────────────────────── */}
+      <FAQSection />
+
       {/* ── CTA Banner ───────────────────────────────────────── */}
       <section
         className="py-20"
         style={{
-          background: `linear-gradient(135deg, var(--morry-primary) 0%, var(--morry-secondary) 100%)`,
+          background: 'var(--morry-surface-highest)', // Dark background from design system
+          color: 'var(--morry-on-surface)',
         }}
       >
-        <div className="morry-container text-center">
-          <h2
-            className="font-extrabold text-white mb-4"
-            style={{
-              fontSize: 'clamp(1.75rem, 4vw, 2.5rem)',
-              fontFamily: 'Plus Jakarta Sans, sans-serif',
-            }}
-          >
-            Ready to make their day? 🎉
-          </h2>
-          <p className="text-white/80 mb-8 max-w-md mx-auto">
-            Browse our full collection and find the perfect gift for your little one.
-          </p>
-          <Link
-            to="/shop"
-            className="inline-flex items-center gap-2 px-8 py-4 rounded-2xl font-bold text-base transition-all hover:scale-105 active:scale-95"
-            style={{ background: 'var(--morry-surface-lowest)', color: 'var(--morry-primary)' }}
-          >
-            Shop All Games <ArrowRight size={18} />
-          </Link>
+        <div className="morry-container">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-12 max-w-5xl mx-auto">
+            
+            {/* Left: Visual Graphic */}
+            <div className="flex-1 w-full flex justify-center items-center relative">
+              <div 
+                className="w-64 h-64 md:w-80 md:h-80 relative flex items-center justify-center rounded-full"
+                style={{ background: 'var(--morry-surface-high)' }}
+              >
+                {/* Abstract graphic using emojis to mimic the fun vibe */}
+                <span className="absolute text-7xl transform -rotate-12 -translate-x-8 -translate-y-8 drop-shadow-2xl">🧸</span>
+                <span className="absolute text-8xl transform rotate-12 translate-x-10 translate-y-6 drop-shadow-2xl z-10">🎨</span>
+                <span className="absolute text-6xl transform rotate-45 -translate-x-12 translate-y-12 drop-shadow-2xl">🧩</span>
+                <span className="absolute text-5xl transform -rotate-12 translate-x-16 -translate-y-10 drop-shadow-2xl">🪁</span>
+              </div>
+            </div>
+
+            {/* Right: Content & Form */}
+            <div className="flex-1 w-full flex flex-col items-start text-left">
+              <h2
+                className="font-extrabold mb-4 leading-tight"
+                style={{
+                  fontSize: 'clamp(2rem, 4vw, 3rem)',
+                  fontFamily: 'Plus Jakarta Sans, sans-serif',
+                  color: 'var(--morry-on-surface)'
+                }}
+              >
+                Ready to make their day? 🎉
+              </h2>
+              <p 
+                className="mb-8 text-lg"
+                style={{ color: 'var(--morry-on-surface-variant)' }}
+              >
+                Browse our full collection and find the perfect gift for your little one. Join our newsletter for updates!
+              </p>
+              
+              {/* Inline Input + Button mimicking the structure */}
+              <div 
+                className="flex w-full max-w-md items-center p-1.5 rounded-full shadow-lg"
+                style={{ background: 'var(--morry-surface-container)' }}
+              >
+                <input 
+                  type="email" 
+                  placeholder="Your email" 
+                  className="flex-1 bg-transparent border-none outline-none px-5 text-sm md:text-base"
+                  style={{ color: 'var(--morry-on-surface)' }}
+                />
+                <Link
+                  to="/shop"
+                  className="inline-flex items-center justify-center px-6 py-3 md:px-8 md:py-4 rounded-full font-bold text-sm md:text-base transition-all hover:scale-105 active:scale-95 whitespace-nowrap"
+                  style={{ background: 'var(--morry-primary)', color: 'white' }}
+                >
+                  Subscribe
+                </Link>
+              </div>
+            </div>
+
+          </div>
         </div>
       </section>
     </div>

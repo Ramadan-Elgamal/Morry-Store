@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
-import { ShoppingBag, Menu, X } from 'lucide-react'
+import { ShoppingBag, Menu, X, User } from 'lucide-react'
+import { SignedIn, SignedOut, SignInButton, SignUpButton, UserButton } from '@clerk/clerk-react'
 import { useCartStore } from '@/store/useCartStore'
 import CartDrawer from '@/components/cart/CartDrawer'
 
@@ -63,6 +64,29 @@ export default function Navbar() {
 
           {/* Actions */}
           <div className="flex items-center gap-3">
+            <SignedOut>
+              <div className="hidden md:flex items-center gap-2 mr-2">
+                <SignInButton mode="modal">
+                  <button className="text-sm font-semibold transition-colors px-3 py-2" style={{ color: 'var(--color-on-surface)' }}>
+                    Login
+                  </button>
+                </SignInButton>
+                <SignUpButton mode="modal">
+                  <button 
+                    className="text-sm font-semibold text-white px-4 py-2 rounded-xl transition-transform hover:scale-105"
+                    style={{ background: 'var(--color-primary)' }}
+                  >
+                    Register
+                  </button>
+                </SignUpButton>
+              </div>
+            </SignedOut>
+            <SignedIn>
+              <div className="hidden md:flex items-center mr-2">
+                <UserButton afterSignOutUrl="/" />
+              </div>
+            </SignedIn>
+
             <button
               id="cart-button"
               onClick={() => setCartOpen(true)}
@@ -120,6 +144,27 @@ export default function Navbar() {
                 {link.label}
               </NavLink>
             ))}
+
+            <SignedOut>
+              <div className="flex flex-col gap-2 mt-2 pt-4 border-t" style={{ borderColor: 'var(--color-outline-variant)' }}>
+                <SignInButton mode="modal">
+                  <button className="text-sm font-semibold text-left py-1 transition-colors hover:text-[var(--color-primary)]" style={{ color: 'var(--color-on-surface)' }}>
+                    Login
+                  </button>
+                </SignInButton>
+                <SignUpButton mode="modal">
+                  <button className="text-sm font-semibold text-left py-1 transition-colors hover:text-[var(--color-primary)]" style={{ color: 'var(--color-on-surface)' }}>
+                    Register
+                  </button>
+                </SignUpButton>
+              </div>
+            </SignedOut>
+            <SignedIn>
+              <div className="flex items-center justify-between mt-2 pt-4 border-t" style={{ borderColor: 'var(--color-outline-variant)' }}>
+                <span className="text-sm font-semibold" style={{ color: 'var(--color-on-surface)' }}>My Account</span>
+                <UserButton afterSignOutUrl="/" />
+              </div>
+            </SignedIn>
           </div>
         )}
       </header>

@@ -5,7 +5,7 @@
 -- via the admin dashboard.
 -- ============================================================
 
-insert into products (name, slug, description, price, images, category, age_range, stock_quantity, is_featured, is_active)
+insert into products (name, slug, description, price, images, category, age_range, stock_quantity, sales_count, is_featured, is_active)
 values
 
 -- ── Puzzles ────────────────────────────────────────────────
@@ -18,6 +18,7 @@ values
   'puzzle',
   '3-5',
   25,
+  120,
   true,
   true
 ),
@@ -30,6 +31,7 @@ values
   'puzzle',
   '4-6',
   20,
+  85,
   true,
   true
 ),
@@ -42,6 +44,7 @@ values
   'puzzle',
   '6-9',
   15,
+  45,
   false,
   true
 ),
@@ -54,6 +57,7 @@ values
   'puzzle',
   '2-4',
   30,
+  150,
   true,
   true
 ),
@@ -66,6 +70,7 @@ values
   'puzzle',
   '5-8',
   18,
+  60,
   false,
   true
 ),
@@ -78,6 +83,7 @@ values
   'puzzle',
   '3-5',
   22,
+  70,
   false,
   true
 ),
@@ -92,6 +98,7 @@ values
   'blocks',
   '1-4',
   20,
+  130,
   true,
   true
 ),
@@ -104,6 +111,7 @@ values
   'blocks',
   '3-8',
   12,
+  110,
   true,
   true
 ),
@@ -118,6 +126,7 @@ values
   'memory',
   '3-7',
   35,
+  90,
   false,
   true
 ),
@@ -130,6 +139,7 @@ values
   'memory',
   '2-5',
   40,
+  80,
   false,
   true
 ),
@@ -144,6 +154,7 @@ values
   'coloring',
   '5-10',
   28,
+  140,
   true,
   true
 ),
@@ -156,6 +167,7 @@ values
   'coloring',
   '4-8',
   25,
+  95,
   false,
   true
 );

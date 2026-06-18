@@ -17,6 +17,7 @@ create table if not exists products (
   category          text not null check (category in ('puzzle', 'blocks', 'memory', 'coloring')),
   age_range         text,        -- e.g. '3-5', '6-8', '3+'
   stock_quantity    integer not null default 0,
+  sales_count       integer not null default 0,
   is_featured       boolean not null default false,
   is_active         boolean not null default true,
   created_at        timestamptz not null default now()
