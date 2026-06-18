@@ -1,8 +1,10 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Loader2, Phone, CreditCard, Truck, CheckCircle2 } from 'lucide-react'
+import { ArrowLeft, Loader2, CreditCard, Truck, CheckCircle2, User } from 'lucide-react'
+import { useUser } from '@clerk/clerk-react'
 import { useCartStore } from '@/store/useCartStore'
 import { useOrders } from '@/hooks/useOrders'
+import { useProfile } from '@/hooks/useProfile'
 import { formatPrice } from '@/lib/utils'
 
 const VODAFONE_NUMBER = import.meta.env.VITE_STORE_VODAFONE_CASH_NUMBER || '010XXXXXXXX'
@@ -13,6 +15,8 @@ export default function CheckoutPage() {
   const subtotal = items.reduce((sum, i) => sum + i.product.price * i.quantity, 0)
   const navigate = useNavigate()
   const { placeOrder, loading } = useOrders()
+  const { profile, isSignedIn } = useProfile()
+  const { user } = useUser()
 
   const [form, setForm] = useState({
     customerName: '',
@@ -21,8 +25,26 @@ export default function CheckoutPage() {
     paymentMethod: 'cod',
     vodafoneRef: '',
   })
+  const [autoFilled, setAutoFilled] = useState(false)
   const [errors, setErrors] = useState({})
   const [submitError, setSubmitError] = useState(null)
+
+  // Auto-fill form from saved profile
+  useEffect(() => {
+    if (
+      isSignedIn &&
+      (profile.customerName || profile.customerPhone || profile.shippingAddress)
+    ) {
+      setForm((f) => ({
+        ...f,
+        customerName: profile.customerName || f.customerName,
+        customerPhone: profile.customerPhone || f.customerPhone,
+        shippingAddress: profile.shippingAddress || f.shippingAddress,
+      }))
+      setAutoFilled(true)
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile.customerName, profile.customerPhone, profile.shippingAddress, isSignedIn])
 
   if (items.length === 0) {
     return (
@@ -76,6 +98,7 @@ export default function CheckoutPage() {
       vodafone_ref: form.paymentMethod === 'vodafone_cash' ? form.vodafoneRef.trim() : null,
       items: orderItems,
       subtotal,
+      clerk_user_id: user?.id ?? null,
     })
 
     if (error) {
@@ -123,13 +146,24 @@ export default function CheckoutPage() {
               className="rounded-3xl p-6"
               style={{ background: 'var(--morry-surface-lowest)', boxShadow: 'var(--morry-shadow-sm)' }}
             >
-              <h2
-                className="font-bold text-base mb-5 flex items-center gap-2"
-                style={{ color: 'var(--morry-on-surface)', fontFamily: 'Plus Jakarta Sans, sans-serif' }}
-              >
-                <Truck size={18} style={{ color: 'var(--morry-secondary)' }} />
-                Delivery Information
-              </h2>
+              <div className="flex items-center justify-between mb-5 flex-wrap gap-2">
+                <h2
+                  className="font-bold text-base flex items-center gap-2"
+                  style={{ color: 'var(--morry-on-surface)', fontFamily: 'Plus Jakarta Sans, sans-serif' }}
+                >
+                  <Truck size={18} style={{ color: 'var(--morry-secondary)' }} />
+                  Delivery Information
+                </h2>
+                {autoFilled && (
+                  <Link
+                    to="/profile"
+                    className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition-all hover:scale-[1.03]"
+                    style={{ background: 'var(--morry-secondary-container)', color: 'var(--morry-on-secondary-container)' }}
+                  >
+                    <User size={11} /> Auto-filled from profile
+                  </Link>
+                )}
+              </div>
 
               <div className="space-y-5">
                 <Field

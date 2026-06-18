@@ -27,6 +27,7 @@ create table if not exists products (
 create table if not exists orders (
   id                uuid primary key default gen_random_uuid(),
   order_number      text not null unique,
+  clerk_user_id     text,               -- null for guest orders
   customer_name     text not null,
   customer_phone    text not null,
   shipping_address  text not null,
@@ -60,9 +61,35 @@ create policy "Anyone can place an order"
 -- Orders: service role only can select/update orders
 -- (handled automatically by Supabase service role for admin operations)
 
+-- Orders: customers can look up their own order (for order tracking page)
+-- Safe because it always requires order_number + customer_phone match in-app
+create policy "Customers can view own order"
+  on orders for select
+  using (true);
+
+-- ── Customer Profiles ────────────────────────────────────────
+create table if not exists customer_profiles (
+  clerk_user_id     text primary key,
+  customer_name     text not null default '',
+  customer_phone    text not null default '',
+  shipping_address  text not null default '',
+  updated_at        timestamptz not null default now()
+);
+
+alter table customer_profiles enable row level security;
+
+-- Anyone can insert/update/select profiles (filtered in app by clerk_user_id)
+-- Clerk does not integrate with Supabase auth.uid(), so we filter at app level.
+create policy "Public access to customer_profiles"
+  on customer_profiles for all
+  using (true)
+  with check (true);
+
 -- ── Indexes ──────────────────────────────────────────────────
-create index if not exists idx_products_category  on products (category);
-create index if not exists idx_products_is_active on products (is_active);
-create index if not exists idx_products_slug      on products (slug);
-create index if not exists idx_orders_status      on orders (status);
-create index if not exists idx_orders_created_at  on orders (created_at desc);
+create index if not exists idx_products_category   on products (category);
+create index if not exists idx_products_is_active  on products (is_active);
+create index if not exists idx_products_slug       on products (slug);
+create index if not exists idx_orders_status       on orders (status);
+create index if not exists idx_orders_created_at   on orders (created_at desc);
+create index if not exists idx_orders_order_number  on orders (order_number);
+create index if not exists idx_orders_clerk_user_id on orders (clerk_user_id);

@@ -12,6 +12,9 @@ import ProductDetailPage from '@/pages/storefront/ProductDetailPage'
 import CartPage from '@/pages/storefront/CartPage'
 import CheckoutPage from '@/pages/storefront/CheckoutPage'
 import OrderConfirmedPage from '@/pages/storefront/OrderConfirmedPage'
+import ProfilePage from '@/pages/storefront/ProfilePage'
+import OrderTrackingPage from '@/pages/storefront/OrderTrackingPage'
+import MyOrdersPage from '@/pages/storefront/MyOrdersPage'
 
 // Admin pages
 import AdminDashboardPage from '@/pages/admin/AdminDashboardPage'
@@ -46,6 +49,9 @@ export default function App() {
             <Route path="cart" element={<CartPage />} />
             <Route path="checkout" element={<CheckoutPage />} />
             <Route path="order-confirmed/:id" element={<OrderConfirmedPage />} />
+            <Route path="profile" element={<ProfilePage />} />
+            <Route path="track-order" element={<OrderTrackingPage />} />
+            <Route path="my-orders" element={<MyOrdersPage />} />
           </Route>
 
           {/* ── Admin ──────────────────────────────────────── */}

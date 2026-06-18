@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { Link, useParams, useLocation } from 'react-router-dom'
-import { CheckCircle2, Package, Home, MessageCircle } from 'lucide-react'
+import { CheckCircle2, Package, Home, Package2 } from 'lucide-react'
 import { formatPrice } from '@/lib/utils'
 
 const VODAFONE_NUMBER = import.meta.env.VITE_STORE_VODAFONE_CASH_NUMBER || '010XXXXXXXX'
@@ -200,6 +200,19 @@ export default function OrderConfirmedPage() {
         >
           <Home size={16} /> Back to Home
         </Link>
+        {order?.order_number && order?.customer_phone && (
+          <Link
+            to={`/track-order?order=${encodeURIComponent(order.order_number)}&phone=${encodeURIComponent(order.customer_phone)}`}
+            className="flex-1 flex items-center justify-center gap-2 py-3 rounded-2xl font-semibold text-sm transition-all hover:scale-[1.02] border"
+            style={{
+              borderColor: 'var(--morry-secondary)',
+              color: 'var(--morry-secondary)',
+              background: 'var(--morry-surface-lowest)',
+            }}
+          >
+            <Package2 size={16} /> Track Order
+          </Link>
+        )}
         <Link
           to="/shop"
           className="flex-1 flex items-center justify-center gap-2 py-3 rounded-2xl font-semibold text-sm transition-all hover:scale-[1.02] border"
