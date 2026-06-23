@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { supabase } from '@/lib/supabase'
 import { formatPrice, ORDER_STATUSES } from '@/lib/utils'
-import { ArrowLeft, Loader2, Save } from 'lucide-react'
+import { ArrowLeft, Loader2, Save, MessageCircle } from 'lucide-react'
 
 const ALL_STATUSES = ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled']
 
@@ -62,6 +62,13 @@ export default function AdminOrderDetailPage() {
 
   const items = Array.isArray(order.items) ? order.items : []
 
+  const formattedPhone = order.customer_phone.startsWith('01') 
+    ? '2' + order.customer_phone 
+    : order.customer_phone.replace('+', '')
+  
+  const waText = encodeURIComponent(`Hello ${order.customer_name}, regarding your Morry Store order #${order.order_number}...`)
+  const whatsappUrl = `https://wa.me/${formattedPhone}?text=${waText}`
+
   return (
     <div className="max-w-2xl">
       <button
@@ -98,6 +105,18 @@ export default function AdminOrderDetailPage() {
             {order.vodafone_ref && (
               <p><span className="font-semibold" style={{ color: 'var(--morry-on-surface)' }}>VC Ref:</span> <span className="font-mono" style={{ color: 'var(--morry-secondary)' }}>{order.vodafone_ref}</span></p>
             )}
+          </div>
+          <div className="mt-4 pt-4 border-t" style={{ borderColor: 'var(--morry-outline-variant)' }}>
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-white text-sm font-semibold transition-all hover:scale-105 active:scale-95"
+              style={{ background: '#25D366' }}
+            >
+              <MessageCircle size={15} />
+              Message on WhatsApp
+            </a>
           </div>
         </div>
 
@@ -138,7 +157,7 @@ export default function AdminOrderDetailPage() {
             <textarea
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Internal notes (optional)..."
+              placeholder="Notes for customer (visible on their tracking page)..."
               rows={3}
               className="w-full px-4 py-2.5 rounded-xl border text-sm resize-none focus:outline-none"
               style={{ background: 'var(--morry-surface-lowest)', borderColor: 'var(--morry-outline-variant)', color: 'var(--morry-on-surface)' }}

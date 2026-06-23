@@ -15,6 +15,7 @@ import {
   Phone,
   MapPin,
   ShoppingBag,
+  MessageSquare,
 } from 'lucide-react'
 
 // Order status progression (cancelled is a special case)
@@ -311,6 +312,26 @@ function OrderResult({ order }) {
           <p className="text-sm font-semibold" style={{ color: 'var(--morry-on-error-container)' }}>
             This order has been cancelled. Please contact us if you have any questions.
           </p>
+        </div>
+      )}
+
+      {/* Admin Notes */}
+      {order.notes && (
+        <div
+          className="rounded-3xl p-6"
+          style={{ background: 'var(--morry-surface-lowest)', boxShadow: 'var(--morry-shadow-sm)', border: '1px solid var(--morry-primary)' }}
+        >
+          <div className="flex items-start gap-3">
+            <MessageSquare size={20} className="mt-0.5 flex-shrink-0" style={{ color: 'var(--morry-primary)' }} />
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider mb-1" style={{ color: 'var(--morry-primary)' }}>
+                Message from Morry Store
+              </p>
+              <p className="text-sm leading-relaxed whitespace-pre-line" style={{ color: 'var(--morry-on-surface)' }}>
+                {order.notes}
+              </p>
+            </div>
+          </div>
         </div>
       )}
 
