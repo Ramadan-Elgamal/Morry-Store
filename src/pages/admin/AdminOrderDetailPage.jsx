@@ -34,8 +34,12 @@ export default function AdminOrderDetailPage() {
 
   async function handleSave() {
     setSaving(true)
-    await supabase.from('orders').update({ status, notes }).eq('id', id)
+    const { error } = await supabase.from('orders').update({ status, notes }).eq('id', id)
     setSaving(false)
+    if (error) {
+      alert(`Failed to save: ${error.message}`)
+      return
+    }
     setSaved(true)
     setTimeout(() => setSaved(false), 2000)
   }

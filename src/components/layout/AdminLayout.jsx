@@ -30,7 +30,7 @@ export default function AdminLayout() {
   }
 
   return (
-    <div className="min-h-screen flex" style={{ background: 'var(--morry-surface)' }}>
+    <div className="h-screen flex overflow-hidden" style={{ background: 'var(--morry-surface)' }}>
       {/* Overlay */}
       {sidebarOpen && (
         <div
