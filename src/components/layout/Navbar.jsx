@@ -1,13 +1,15 @@
 import { useState, useEffect } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
-import { ShoppingBag, Menu, X, User, Package, Heart } from 'lucide-react'
+import { ShoppingBag, Menu, X, User, Package, Heart, Globe } from 'lucide-react'
 import { SignedIn, SignedOut, SignInButton, SignUpButton, UserButton, useUser } from '@clerk/clerk-react'
+import { useTranslation } from 'react-i18next'
 import { useCartStore } from '@/store/useCartStore'
 import { useWishlistStore } from '@/store/useWishlistStore'
 import { useProducts } from '@/hooks/useProducts'
 import CartDrawer from '@/components/cart/CartDrawer'
 
 export default function Navbar() {
+  const { t, i18n } = useTranslation()
   const [menuOpen, setMenuOpen] = useState(false)
   const [cartOpen, setCartOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
@@ -39,15 +41,19 @@ export default function Navbar() {
   }, [isLoaded, isSignedIn, user?.id, allProducts.length, fetchWishlist, clearWishlistLocal])
 
   const navLinks = [
-    { label: 'Shop', to: '/shop' },
+    { label: t('navbar.shop'), to: '/shop' },
     ...(!isAdmin ? [
-      { label: 'Puzzles', to: '/shop?category=puzzle' },
-      { label: 'Track Order', to: '/track-order' }
+      { label: t('navbar.puzzles'), to: '/shop?category=puzzle' },
+      { label: t('navbar.trackOrder'), to: '/track-order' }
     ] : [
-      { label: 'Admin Dashboard', to: '/admin' }
+      { label: t('navbar.adminDashboard'), to: '/admin' }
     ]),
-    { label: 'About', to: '/about' },
+    { label: t('navbar.about'), to: '/about' },
   ]
+
+  const toggleLanguage = () => {
+    i18n.changeLanguage(i18n.language === 'ar' ? 'en' : 'ar')
+  }
 
   return (
     <>
@@ -89,11 +95,21 @@ export default function Navbar() {
 
           {/* Actions */}
           <div className="flex items-center gap-3">
+            <button
+              onClick={toggleLanguage}
+              aria-label={t('navbar.language')}
+              className="relative p-2 rounded-xl transition-all duration-200 hover:bg-[var(--color-surface-container)] hover:scale-110 active:scale-95 flex items-center gap-1 text-sm font-bold uppercase"
+              style={{ color: 'var(--color-on-surface)' }}
+            >
+              <Globe size={20} strokeWidth={2} />
+              <span className="hidden sm:inline">{i18n.language === 'ar' ? 'EN' : 'AR'}</span>
+            </button>
+
             <SignedOut>
               <div className="hidden md:flex items-center gap-2 mr-2">
                 <SignInButton mode="modal">
                   <button className="text-sm font-semibold transition-colors px-3 py-2" style={{ color: 'var(--color-on-surface)' }}>
-                    Login
+                    {t('navbar.login')}
                   </button>
                 </SignInButton>
                 <SignUpButton mode="modal">
@@ -101,7 +117,7 @@ export default function Navbar() {
                     className="text-sm font-semibold text-white px-4 py-2 rounded-xl transition-transform hover:scale-105"
                     style={{ background: 'var(--color-primary)' }}
                   >
-                    Register
+                    {t('navbar.register')}
                   </button>
                 </SignUpButton>
               </div>
@@ -119,7 +135,7 @@ export default function Navbar() {
                       }`
                     }
                   >
-                    <Package size={15} /> My Orders
+                    <Package size={15} /> {t('navbar.myOrders')}
                   </NavLink>
                 )}
                 <NavLink
@@ -132,7 +148,7 @@ export default function Navbar() {
                     }`
                   }
                 >
-                  <User size={15} /> My Profile
+                  <User size={15} /> {t('navbar.myProfile')}
                 </NavLink>
                 <UserButton afterSignOutUrl="/" />
               </div>
@@ -221,12 +237,12 @@ export default function Navbar() {
               <div className="flex flex-col gap-2 mt-2 pt-4 border-t" style={{ borderColor: 'var(--color-outline-variant)' }}>
                 <SignInButton mode="modal">
                   <button className="text-sm font-semibold text-left py-1 transition-colors hover:text-[var(--color-primary)]" style={{ color: 'var(--color-on-surface)' }}>
-                    Login
+                    {t('navbar.login')}
                   </button>
                 </SignInButton>
                 <SignUpButton mode="modal">
                   <button className="text-sm font-semibold text-left py-1 transition-colors hover:text-[var(--color-primary)]" style={{ color: 'var(--color-on-surface)' }}>
-                    Register
+                    {t('navbar.register')}
                   </button>
                 </SignUpButton>
               </div>
@@ -240,7 +256,7 @@ export default function Navbar() {
                     className="flex items-center gap-2 text-sm font-semibold py-1 transition-colors hover:text-[var(--color-primary)]"
                     style={{ color: 'var(--color-on-surface)' }}
                   >
-                    <Package size={14} /> My Orders
+                    <Package size={14} /> {t('navbar.myOrders')}
                   </NavLink>
                 )}
                 <NavLink
@@ -249,10 +265,10 @@ export default function Navbar() {
                   className="flex items-center gap-2 text-sm font-semibold py-1 transition-colors hover:text-[var(--color-primary)]"
                   style={{ color: 'var(--color-on-surface)' }}
                 >
-                  <User size={14} /> My Profile
+                  <User size={14} /> {t('navbar.myProfile')}
                 </NavLink>
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-semibold" style={{ color: 'var(--color-on-surface)' }}>My Account</span>
+                  <span className="text-sm font-semibold" style={{ color: 'var(--color-on-surface)' }}>{t('navbar.myAccount')}</span>
                   <UserButton afterSignOutUrl="/" />
                 </div>
               </div>

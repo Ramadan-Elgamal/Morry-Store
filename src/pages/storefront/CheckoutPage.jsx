@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowLeft, Loader2, CreditCard, Truck, CheckCircle2, User } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { useUser } from '@clerk/clerk-react'
 import { useCartStore } from '@/store/useCartStore'
 import { useOrders } from '@/hooks/useOrders'
@@ -10,6 +11,7 @@ import { formatPrice } from '@/lib/utils'
 const VODAFONE_NUMBER = import.meta.env.VITE_STORE_VODAFONE_CASH_NUMBER || '010XXXXXXXX'
 
 export default function CheckoutPage() {
+  const { t } = useTranslation()
   const items = useCartStore((s) => s.items)
   const clearCart = useCartStore((s) => s.clearCart)
   const subtotal = items.reduce((sum, i) => sum + i.product.price * i.quantity, 0)
@@ -49,9 +51,9 @@ export default function CheckoutPage() {
   if (items.length === 0) {
     return (
       <div className="morry-container py-24 text-center">
-        <p className="mb-4" style={{ color: 'var(--morry-on-surface-variant)' }}>Your cart is empty.</p>
+        <p className="mb-4" style={{ color: 'var(--morry-on-surface-variant)' }}>{t('cart.empty', 'Your cart is empty.')}</p>
         <Link to="/shop" className="text-sm font-semibold" style={{ color: 'var(--morry-primary)' }}>
-          Go back to shop
+          {t('cart.backToShop', 'Go back to shop')}
         </Link>
       </div>
     )
@@ -59,13 +61,13 @@ export default function CheckoutPage() {
 
   function validate() {
     const e = {}
-    if (!form.customerName.trim()) e.customerName = 'Full name is required'
-    if (!form.customerPhone.trim()) e.customerPhone = 'Phone number is required'
+    if (!form.customerName.trim()) e.customerName = t('validation.nameRequired', 'Full name is required')
+    if (!form.customerPhone.trim()) e.customerPhone = t('validation.phoneRequired', 'Phone number is required')
     else if (!/^01[0-9]{9}$/.test(form.customerPhone.trim()))
-      e.customerPhone = 'Enter a valid Egyptian phone number (e.g. 01012345678)'
-    if (!form.shippingAddress.trim()) e.shippingAddress = 'Shipping address is required'
+      e.customerPhone = t('validation.phoneInvalid', 'Enter a valid Egyptian phone number (e.g. 01012345678)')
+    if (!form.shippingAddress.trim()) e.shippingAddress = t('validation.addressRequired', 'Shipping address is required')
     if (form.paymentMethod === 'vodafone_cash' && !form.vodafoneRef.trim())
-      e.vodafoneRef = 'Please enter your Vodafone Cash transaction reference'
+      e.vodafoneRef = t('validation.refRequired', 'Please enter your Vodafone Cash transaction reference')
     return e
   }
 
@@ -102,7 +104,7 @@ export default function CheckoutPage() {
     })
 
     if (error) {
-      setSubmitError('Something went wrong. Please try again.')
+      setSubmitError(t('validation.generalError', 'Something went wrong. Please try again.'))
       return
     }
 
@@ -117,14 +119,14 @@ export default function CheckoutPage() {
         className="flex items-center gap-2 text-sm font-semibold mb-8 hover:text-[var(--morry-primary)] transition-colors"
         style={{ color: 'var(--morry-on-surface-variant)' }}
       >
-        <ArrowLeft size={14} /> Back to Cart
+        <ArrowLeft size={14} className="rtl:rotate-180" /> {t('checkout.backToCart', 'Back to Cart')}
       </Link>
 
       <h1
         className="font-extrabold text-3xl mb-8"
         style={{ color: 'var(--morry-on-surface)', fontFamily: 'Plus Jakarta Sans, sans-serif' }}
       >
-        Checkout
+        {t('checkout.title', 'Checkout')}
       </h1>
 
       {submitError && (
@@ -152,7 +154,7 @@ export default function CheckoutPage() {
                   style={{ color: 'var(--morry-on-surface)', fontFamily: 'Plus Jakarta Sans, sans-serif' }}
                 >
                   <Truck size={18} style={{ color: 'var(--morry-secondary)' }} />
-                  Delivery Information
+                  {t('checkout.deliveryInfo', 'Delivery Information')}
                 </h2>
                 {autoFilled && (
                   <Link
@@ -160,32 +162,32 @@ export default function CheckoutPage() {
                     className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition-all hover:scale-[1.03]"
                     style={{ background: 'var(--morry-secondary-container)', color: 'var(--morry-on-secondary-container)' }}
                   >
-                    <User size={11} /> Auto-filled from profile
+                    <User size={11} /> {t('checkout.autoFilled', 'Auto-filled from profile')}
                   </Link>
                 )}
               </div>
 
               <div className="space-y-5">
                 <Field
-                  label="Full Name *"
+                  label={t('checkout.fullName', 'Full Name *')}
                   id="customerName"
                   name="customerName"
                   type="text"
-                  placeholder="e.g. Ahmed Mohamed"
+                  placeholder={t('checkout.namePlaceholder', 'e.g. Ahmed Mohamed')}
                   value={form.customerName}
                   onChange={handleChange}
                   error={errors.customerName}
                 />
                 <Field
-                  label="Phone Number *"
+                  label={t('checkout.phone', 'Phone Number *')}
                   id="customerPhone"
                   name="customerPhone"
                   type="tel"
-                  placeholder="01012345678"
+                  placeholder={t('checkout.phonePlaceholder', '01012345678')}
                   value={form.customerPhone}
                   onChange={handleChange}
                   error={errors.customerPhone}
-                  hint="Egyptian mobile number starting with 010, 011, 012, or 015"
+                  hint={t('checkout.phoneHint', 'Egyptian mobile number starting with 010, 011, 012, or 015')}
                 />
                 <div>
                   <label
@@ -193,13 +195,13 @@ export default function CheckoutPage() {
                     className="block text-sm font-semibold mb-1.5"
                     style={{ color: 'var(--morry-on-surface)' }}
                   >
-                    Shipping Address *
+                    {t('checkout.address', 'Shipping Address *')}
                   </label>
                   <textarea
                     id="shippingAddress"
                     name="shippingAddress"
                     rows={3}
-                    placeholder="Street address, building, apartment, city, governorate"
+                    placeholder={t('checkout.addressPlaceholder', 'Street address, building, apartment, city, governorate')}
                     value={form.shippingAddress}
                     onChange={handleChange}
                     className="w-full px-4 py-3 rounded-xl border text-sm resize-none focus:outline-none focus:ring-2"
@@ -226,7 +228,7 @@ export default function CheckoutPage() {
                 style={{ color: 'var(--morry-on-surface)', fontFamily: 'Plus Jakarta Sans, sans-serif' }}
               >
                 <CreditCard size={18} style={{ color: 'var(--morry-secondary)' }} />
-                Payment Method
+                {t('checkout.paymentMethod', 'Payment Method')}
               </h2>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -237,8 +239,8 @@ export default function CheckoutPage() {
                   selected={form.paymentMethod === 'cod'}
                   onClick={() => setForm((f) => ({ ...f, paymentMethod: 'cod' }))}
                   icon="💵"
-                  label="Cash on Delivery"
-                  desc="Pay when your order arrives"
+                  label={t('checkout.cod', 'Cash on Delivery')}
+                  desc={t('checkout.codDesc', 'Pay when your order arrives')}
                 />
                 {/* Vodafone Cash tile */}
                 <PaymentTile
@@ -247,8 +249,8 @@ export default function CheckoutPage() {
                   selected={form.paymentMethod === 'vodafone_cash'}
                   onClick={() => setForm((f) => ({ ...f, paymentMethod: 'vodafone_cash' }))}
                   icon={<VodafoneIcon />}
-                  label="Vodafone Cash"
-                  desc="Send payment before delivery"
+                  label={t('checkout.vc', 'Vodafone Cash')}
+                  desc={t('checkout.vcDesc', 'Send payment before delivery')}
                 />
               </div>
 
@@ -259,12 +261,12 @@ export default function CheckoutPage() {
                   style={{ background: 'var(--morry-surface-container)' }}
                 >
                   <p className="text-sm font-semibold" style={{ color: 'var(--morry-on-surface)' }}>
-                    📱 How to pay with Vodafone Cash:
+                    {t('checkout.howToPay', '📱 How to pay with Vodafone Cash:')}
                   </p>
                   <ol className="text-sm space-y-1.5" style={{ color: 'var(--morry-on-surface-variant)' }}>
-                    <li>1. Open your Vodafone Cash app or dial <strong>*9#</strong></li>
+                    <li>{t('checkout.step1', '1. Open your Vodafone Cash app or dial')} <strong>*9#</strong></li>
                     <li>
-                      2. Send <strong style={{ color: 'var(--morry-primary)' }}>{formatPrice(subtotal)}</strong> to:{' '}
+                      {t('checkout.step2', '2. Send')} <strong style={{ color: 'var(--morry-primary)' }}>{formatPrice(subtotal)}</strong> {t('checkout.to', 'to:')}{' '}
                       <strong
                         className="font-mono text-base"
                         style={{ color: 'var(--morry-secondary)' }}
@@ -272,15 +274,15 @@ export default function CheckoutPage() {
                         {VODAFONE_NUMBER}
                       </strong>
                     </li>
-                    <li>3. Enter the transaction reference number below</li>
+                    <li>{t('checkout.step3', '3. Enter the transaction reference number below')}</li>
                   </ol>
 
                   <Field
-                    label="Transaction Reference Number *"
+                    label={t('checkout.transactionRef', 'Transaction Reference Number *')}
                     id="vodafoneRef"
                     name="vodafoneRef"
                     type="text"
-                    placeholder="e.g. 123456789"
+                    placeholder={t('checkout.refPlaceholder', 'e.g. 123456789')}
                     value={form.vodafoneRef}
                     onChange={handleChange}
                     error={errors.vodafoneRef}
@@ -300,7 +302,7 @@ export default function CheckoutPage() {
                 className="font-bold text-base mb-5"
                 style={{ color: 'var(--morry-on-surface)', fontFamily: 'Plus Jakarta Sans, sans-serif' }}
               >
-                Order Summary
+                {t('checkout.orderSummary', 'Order Summary')}
               </h2>
 
               <div className="space-y-3 mb-5">
@@ -320,7 +322,7 @@ export default function CheckoutPage() {
                 className="border-t pt-4 flex justify-between font-extrabold text-xl mb-6"
                 style={{ borderColor: 'var(--morry-outline-variant)' }}
               >
-                <span style={{ color: 'var(--morry-on-surface)' }}>Total</span>
+                <span style={{ color: 'var(--morry-on-surface)' }}>{t('cart.total', 'Total')}</span>
                 <span style={{ color: 'var(--morry-primary)', fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
                   {formatPrice(subtotal)}
                 </span>
@@ -335,17 +337,17 @@ export default function CheckoutPage() {
               >
                 {loading ? (
                   <>
-                    <Loader2 size={18} className="animate-spin" /> Placing Order...
+                    <Loader2 size={18} className="animate-spin" /> {t('checkout.placingOrder', 'Placing Order...')}
                   </>
                 ) : (
                   <>
-                    <CheckCircle2 size={18} /> Place Order
+                    <CheckCircle2 size={18} /> {t('checkout.placeOrder', 'Place Order')}
                   </>
                 )}
               </button>
 
               <p className="text-xs text-center mt-3" style={{ color: 'var(--morry-on-surface-variant)' }}>
-                By placing your order you agree to our terms of service.
+                {t('checkout.terms', 'By placing your order you agree to our terms of service.')}
               </p>
             </div>
           </div>

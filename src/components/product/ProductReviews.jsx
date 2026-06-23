@@ -1,8 +1,10 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useUser } from '@clerk/clerk-react'
 import { Star, Send, User } from 'lucide-react'
 
 export default function ProductReviews({ reviews, loading, error, averageRating, totalReviews, submitReview }) {
+  const { t } = useTranslation()
   const { isLoaded, isSignedIn, user } = useUser()
   const [rating, setRating] = useState(5)
   const [comment, setComment] = useState('')
@@ -44,9 +46,9 @@ export default function ProductReviews({ reviews, loading, error, averageRating,
   return (
     <div className="my-16 border-t pt-12" style={{ borderColor: 'var(--morry-surface-container)' }}>
       <h2 className="text-2xl font-extrabold mb-8 flex items-center gap-3" style={{ color: 'var(--morry-on-surface)' }}>
-        Customer Reviews
+        {t('reviews.customerReviews', 'Customer Reviews')}
         <span className="text-lg font-medium px-3 py-1 rounded-full bg-[var(--morry-surface-container)]">
-          {totalReviews > 0 ? `${averageRating} / 5.0` : 'No reviews yet'}
+          {totalReviews > 0 ? `${averageRating} / 5.0` : t('reviews.noReviewsYet', 'No reviews yet')}
         </span>
       </h2>
 
@@ -54,14 +56,14 @@ export default function ProductReviews({ reviews, loading, error, averageRating,
         {/* Review Form */}
         <div className="lg:col-span-1">
           <div className="p-6 rounded-3xl" style={{ background: 'var(--morry-surface-container)' }}>
-            <h3 className="font-bold text-lg mb-4" style={{ color: 'var(--morry-on-surface)' }}>Write a Review</h3>
+            <h3 className="font-bold text-lg mb-4" style={{ color: 'var(--morry-on-surface)' }}>{t('reviews.writeReview', 'Write a Review')}</h3>
             
             {!isLoaded ? (
-              <div className="text-sm opacity-50">Loading...</div>
+              <div className="text-sm opacity-50">{t('common.loading', 'Loading...')}</div>
             ) : !isSignedIn ? (
               <div className="text-center py-8">
                 <p className="text-sm mb-4" style={{ color: 'var(--morry-on-surface-variant)' }}>
-                  You must be logged in to leave a review.
+                  {t('reviews.mustLogin', 'You must be logged in to leave a review.')}
                 </p>
               </div>
             ) : (
@@ -73,7 +75,7 @@ export default function ProductReviews({ reviews, loading, error, averageRating,
                 )}
                 
                 <div className="space-y-2">
-                  <label className="text-sm font-semibold" style={{ color: 'var(--morry-on-surface)' }}>Rating</label>
+                  <label className="text-sm font-semibold" style={{ color: 'var(--morry-on-surface)' }}>{t('reviews.rating', 'Rating')}</label>
                   <div className="flex items-center gap-1">
                     {[1, 2, 3, 4, 5].map((star) => (
                       <button
@@ -94,7 +96,7 @@ export default function ProductReviews({ reviews, loading, error, averageRating,
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-sm font-semibold" style={{ color: 'var(--morry-on-surface)' }}>Comment</label>
+                  <label className="text-sm font-semibold" style={{ color: 'var(--morry-on-surface)' }}>{t('reviews.comment', 'Comment')}</label>
                   <textarea
                     required
                     rows={4}
@@ -106,7 +108,7 @@ export default function ProductReviews({ reviews, loading, error, averageRating,
                       color: 'var(--morry-on-surface)',
                       '--tw-ring-color': 'var(--morry-primary)'
                     }}
-                    placeholder="What did you think of this product?"
+                    placeholder={t('reviews.commentPlaceholder', 'What did you think of this product?')}
                   />
                 </div>
 
@@ -116,8 +118,8 @@ export default function ProductReviews({ reviews, loading, error, averageRating,
                   className="w-full py-3 rounded-xl font-bold text-white flex items-center justify-center gap-2 transition-all hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50"
                   style={{ background: 'var(--morry-primary)' }}
                 >
-                  <Send size={16} />
-                  {isSubmitting ? 'Submitting...' : 'Submit Review'}
+                  <Send size={16} className="rtl:-scale-x-100" />
+                  {isSubmitting ? t('reviews.submitting', 'Submitting...') : t('reviews.submitReview', 'Submit Review')}
                 </button>
               </form>
             )}
@@ -128,14 +130,14 @@ export default function ProductReviews({ reviews, loading, error, averageRating,
         <div className="lg:col-span-2 space-y-6">
           {error && (
             <div className="p-4 rounded-2xl bg-red-50 text-red-600 font-medium text-sm">
-              Failed to load reviews.
+              {t('reviews.failedLoad', 'Failed to load reviews.')}
             </div>
           )}
 
           {reviews.length === 0 && !error ? (
             <div className="text-center py-16 rounded-3xl border-2 border-dashed" style={{ borderColor: 'var(--morry-surface-container)' }}>
-              <p className="text-lg font-medium" style={{ color: 'var(--morry-on-surface-variant)' }}>No reviews yet.</p>
-              <p className="text-sm mt-1" style={{ color: 'var(--morry-outline)' }}>Be the first to review this product!</p>
+              <p className="text-lg font-medium" style={{ color: 'var(--morry-on-surface-variant)' }}>{t('reviews.noReviewsYetFull', 'No reviews yet.')}</p>
+              <p className="text-sm mt-1" style={{ color: 'var(--morry-outline)' }}>{t('reviews.beFirst', 'Be the first to review this product!')}</p>
             </div>
           ) : (
             reviews.map((review) => (

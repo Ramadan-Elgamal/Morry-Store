@@ -3,8 +3,10 @@ import useEmblaCarousel from 'embla-carousel-react'
 import Autoplay from 'embla-carousel-autoplay'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Sparkles, Star } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 export default function HeroCarousel({ products, loading }) {
+  const { t } = useTranslation()
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true, align: 'center' }, [
     Autoplay({ delay: 5000, stopOnInteraction: true }),
   ])
@@ -69,7 +71,7 @@ export default function HeroCarousel({ products, loading }) {
 
       <div className="morry-container relative z-10 w-full overflow-hidden">
         <div className="text-center mb-8">
-           <div
+            <div
               className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold mb-4 animate-fade-in"
               style={{
                 background: 'var(--morry-secondary-container)',
@@ -77,7 +79,7 @@ export default function HeroCarousel({ products, loading }) {
               }}
             >
               <Star size={14} className="fill-current" />
-              Our Best Sellers
+              {t('home.heroBadge', 'Our Best Sellers')}
             </div>
             <h1
               className="font-extrabold leading-tight animate-fade-in-up"
@@ -88,8 +90,8 @@ export default function HeroCarousel({ products, loading }) {
                 letterSpacing: '-0.02em',
               }}
             >
-              Loved by kids, <br />
-              <span style={{ color: 'var(--morry-primary)' }}>trusted by parents.</span>
+              {t('home.heroTitle1', 'Loved by kids,')} <br />
+              <span style={{ color: 'var(--morry-primary)' }}>{t('home.heroTitle2', 'trusted by parents.')}</span>
             </h1>
         </div>
 
@@ -119,10 +121,10 @@ export default function HeroCarousel({ products, loading }) {
                   <div className="md:w-1/2 p-8 md:p-12 flex flex-col justify-center">
                     <div className="mb-4 flex flex-wrap items-center gap-2">
                        <span className="px-3 py-1 rounded-full text-xs font-bold bg-[var(--morry-primary)] text-white">
-                         Top Seller
+                         {t('home.topSeller', 'Top Seller')}
                        </span>
                        <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[var(--morry-surface-variant)] text-[var(--morry-on-surface-variant)]">
-                         {product.category}
+                         {t(`home.category.${product.category}.label`, product.category)}
                        </span>
                     </div>
 
@@ -131,16 +133,16 @@ export default function HeroCarousel({ products, loading }) {
                     </h2>
                     
                     <p className="text-[var(--morry-on-surface-variant)] text-base mb-6 line-clamp-3">
-                      {product.description || 'A wonderful educational toy designed to spark creativity and imagination in young minds.'}
+                      {product.description || t('home.heroProductDesc', 'A wonderful educational toy designed to spark creativity and imagination in young minds.')}
                     </p>
 
                     <div className="flex items-center gap-6 mb-8">
                       <div className="text-3xl font-extrabold text-[var(--morry-primary)]">
-                        EGP {product.price}
+                        {t('common.egp', 'EGP')} {product.price}
                       </div>
                       {product.age_range && (
                         <div className="text-sm font-semibold text-[var(--morry-on-surface-variant)] flex items-center gap-1">
-                          <Sparkles size={16} /> Ages {product.age_range}
+                          <Sparkles size={16} /> {t('common.ages', 'Ages')} {product.age_range}
                         </div>
                       )}
                     </div>
@@ -151,7 +153,7 @@ export default function HeroCarousel({ products, loading }) {
                         className="inline-flex items-center gap-2 px-8 py-4 rounded-2xl text-white font-bold text-base transition-all hover:scale-105 active:scale-95 btn-bounce shadow-lg"
                         style={{ background: 'var(--morry-primary)' }}
                       >
-                        Shop Now <ArrowRight size={18} />
+                        {t('home.shopNow', 'Shop Now')} <ArrowRight size={18} className="rtl:rotate-180" />
                       </Link>
                     </div>
                   </div>
@@ -162,18 +164,18 @@ export default function HeroCarousel({ products, loading }) {
         </div>
         
         {/* Carousel Controls */}
-        <div className="flex justify-center gap-4 mt-8">
+         <div className="flex justify-center gap-4 mt-8">
            <button 
              onClick={scrollPrev} 
              className="w-12 h-12 rounded-full flex items-center justify-center bg-[var(--morry-surface-lowest)] shadow-md text-[var(--morry-on-surface)] hover:bg-[var(--morry-surface-variant)] transition-colors border border-[var(--morry-outline-variant)]"
            >
-             <ArrowRight className="rotate-180" size={20} />
+             <ArrowRight className="rotate-180 rtl:rotate-0" size={20} />
            </button>
            <button 
              onClick={scrollNext} 
              className="w-12 h-12 rounded-full flex items-center justify-center bg-[var(--morry-surface-lowest)] shadow-md text-[var(--morry-on-surface)] hover:bg-[var(--morry-surface-variant)] transition-colors border border-[var(--morry-outline-variant)]"
            >
-             <ArrowRight size={20} />
+             <ArrowRight className="rtl:rotate-180" size={20} />
            </button>
         </div>
 

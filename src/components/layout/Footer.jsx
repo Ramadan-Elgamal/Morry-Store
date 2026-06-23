@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom'
 import { Heart, Globe, MessageCircle } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 export default function Footer() {
+  const { t } = useTranslation()
   return (
     <footer
       className="border-t mt-24"
@@ -25,8 +27,7 @@ export default function Footer() {
               className="text-sm leading-relaxed max-w-xs"
               style={{ color: 'var(--color-on-surface-variant)' }}
             >
-              Thoughtfully curated games that spark imagination, build skills,
-              and create memories — delivered to your door.
+              {t('footer.brandDesc', 'Thoughtfully curated games that spark imagination, build skills, and create memories — delivered to your door.')}
             </p>
             <div className="flex items-center gap-3 mt-4">
               <a
@@ -54,15 +55,15 @@ export default function Footer() {
               className="font-bold text-sm mb-4 uppercase tracking-widest"
               style={{ color: 'var(--color-on-surface)', letterSpacing: '0.08em' }}
             >
-              Shop
+              {t('footer.shop', 'Shop')}
             </h3>
             <ul className="space-y-2">
               {[
-                { label: 'All Games', to: '/shop' },
-                { label: 'Puzzles', to: '/shop?category=puzzle' },
-                { label: 'Building Blocks', to: '/shop?category=blocks' },
-                { label: 'Memory Cards', to: '/shop?category=memory' },
-                { label: 'Coloring Kits', to: '/shop?category=coloring' },
+                { label: t('footer.allGames', 'All Games'), to: '/shop' },
+                { label: t('home.category.puzzle.label', 'Puzzles'), to: '/shop?category=puzzle' },
+                { label: t('home.category.blocks.label', 'Building Blocks'), to: '/shop?category=blocks' },
+                { label: t('home.category.memory.label', 'Memory Cards'), to: '/shop?category=memory' },
+                { label: t('home.category.coloring.label', 'Coloring Kits'), to: '/shop?category=coloring' },
               ].map((link) => (
                 <li key={link.to}>
                   <Link
@@ -83,13 +84,13 @@ export default function Footer() {
               className="font-bold text-sm mb-4 uppercase tracking-widest"
               style={{ color: 'var(--color-on-surface)', letterSpacing: '0.08em' }}
             >
-              Info
+              {t('footer.info', 'Info')}
             </h3>
             <ul className="space-y-2">
               {[
-                { label: 'About Morry', to: '/about' },
-                { label: 'Shipping Info', to: '/shipping' },
-                { label: 'Returns', to: '/returns' },
+                { label: t('footer.about', 'About Morry'), to: '/about' },
+                { label: t('footer.shipping', 'Shipping Info'), to: '/shipping' },
+                { label: t('footer.returns', 'Returns'), to: '/returns' },
               ].map((link) => (
                 <li key={link.label}>
                   <Link
@@ -113,13 +114,13 @@ export default function Footer() {
             className="text-xs"
             style={{ color: 'var(--color-on-surface-variant)' }}
           >
-            © {new Date().getFullYear()} Morry Store. All rights reserved.
+            © {new Date().getFullYear()} {t('footer.rights', 'Morry Store. All rights reserved.')}
           </p>
           <p
             className="text-xs flex items-center gap-1"
             style={{ color: 'var(--color-on-surface-variant)' }}
           >
-            Made with <Heart size={12} className="text-[var(--color-primary)]" fill="currentColor" /> for little explorers
+            {t('footer.madeWith', 'Made with')} <Heart size={12} className="text-[var(--color-primary)]" fill="currentColor" /> {t('footer.forExplorers', 'for little explorers')}
           </p>
         </div>
       </div>

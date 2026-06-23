@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { ShoppingBag, ArrowLeft, Minus, Plus, Star, Package, MessageCircle, Heart } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { useUser } from '@clerk/clerk-react'
 import { useProduct, useProducts } from '@/hooks/useProducts'
 import { useCartStore } from '@/store/useCartStore'
@@ -22,6 +23,7 @@ const CATEGORY_EMOJI = {
 }
 
 export default function ProductDetailPage() {
+  const { t } = useTranslation()
   const { user, isSignedIn } = useUser()
   const { slug } = useParams()
   const { product, loading } = useProduct(slug)
@@ -66,9 +68,9 @@ export default function ProductDetailPage() {
     return (
       <div className="morry-container py-24 text-center">
         <Package size={56} className="mx-auto mb-5" style={{ color: 'var(--morry-on-surface-variant)' }} />
-        <h1 className="font-bold text-2xl mb-3" style={{ color: 'var(--morry-on-surface)' }}>Product not found</h1>
+        <h1 className="font-bold text-2xl mb-3" style={{ color: 'var(--morry-on-surface)' }}>{t('product.notFound', 'Product not found')}</h1>
         <Link to="/shop" className="inline-flex items-center gap-2 text-sm font-semibold" style={{ color: 'var(--morry-primary)' }}>
-          <ArrowLeft size={14} /> Back to shop
+          <ArrowLeft size={14} className="rtl:rotate-180" /> {t('product.backToShop', 'Back to shop')}
         </Link>
       </div>
     )
@@ -85,7 +87,7 @@ export default function ProductDetailPage() {
       {/* Breadcrumb */}
       <nav className="flex items-center gap-2 mb-8 text-sm">
         <Link to="/shop" className="font-semibold hover:text-[var(--morry-primary)] transition-colors flex items-center gap-1" style={{ color: 'var(--morry-on-surface-variant)' }}>
-          <ArrowLeft size={14} /> Shop
+          <ArrowLeft size={14} className="rtl:rotate-180" /> {t('navbar.shop')}
         </Link>
         <span style={{ color: 'var(--morry-outline)' }}>/</span>
         <span className="font-semibold" style={{ color: 'var(--morry-on-surface)' }}>{product.name}</span>
@@ -138,14 +140,14 @@ export default function ProductDetailPage() {
               className="px-3 py-1 rounded-full text-xs font-bold"
               style={{ background: 'var(--morry-secondary-container)', color: 'var(--morry-on-secondary-container)' }}
             >
-              {CATEGORY_LABELS[product.category] || product.category}
+              {t(`home.category.${product.category}.label`, CATEGORY_LABELS[product.category] || product.category)}
             </span>
             {product.age_range && (
               <span
                 className="px-3 py-1 rounded-full text-xs font-bold"
                 style={{ background: 'var(--morry-surface-container)', color: 'var(--morry-on-surface)' }}
               >
-                {product.age_range} years
+                {product.age_range} {t('common.years', 'years')}
               </span>
             )}
             {product.is_featured && (
@@ -153,7 +155,7 @@ export default function ProductDetailPage() {
                 className="px-3 py-1 rounded-full text-xs font-bold text-white"
                 style={{ background: 'var(--morry-accent)' }}
               >
-                ⭐ Featured
+                {t('common.featured', '⭐ Featured')}
               </span>
             )}
           </div>
@@ -174,10 +176,10 @@ export default function ProductDetailPage() {
           <div className="flex items-center gap-1.5 mb-4">
             <Star size={16} fill="#e8b059" strokeWidth={0} style={{ color: '#e8b059' }} />
             <span className="text-sm font-bold ml-1" style={{ color: 'var(--morry-on-surface)' }}>
-              {totalReviews > 0 ? averageRating : 'New'}
+              {totalReviews > 0 ? averageRating : t('product.new', 'New')}
             </span>
             <span className="text-sm ml-1" style={{ color: 'var(--morry-on-surface-variant)' }}>
-              ({totalReviews} {totalReviews === 1 ? 'review' : 'reviews'})
+              ({totalReviews} {totalReviews === 1 ? t('product.review', 'review') : t('product.reviews', 'reviews')})
             </span>
           </div>
 
@@ -199,7 +201,7 @@ export default function ProductDetailPage() {
 
           {/* Quantity */}
           <div className="flex items-center gap-4 mb-5">
-            <span className="text-sm font-semibold" style={{ color: 'var(--morry-on-surface)' }}>Quantity</span>
+            <span className="text-sm font-semibold" style={{ color: 'var(--morry-on-surface)' }}>{t('product.quantity', 'Quantity')}</span>
             <div
               className="flex items-center gap-3 rounded-xl px-4 py-2"
               style={{ background: 'var(--morry-surface-container)' }}
@@ -221,7 +223,7 @@ export default function ProductDetailPage() {
               </button>
             </div>
             <span className="text-xs" style={{ color: 'var(--morry-on-surface-variant)' }}>
-              {product.stock_quantity} in stock
+              {product.stock_quantity} {t('product.inStock', 'in stock')}
             </span>
           </div>
 
@@ -236,10 +238,10 @@ export default function ProductDetailPage() {
             >
               <ShoppingBag size={20} />
               {product.stock_quantity === 0
-                ? 'Out of Stock'
+                ? t('common.outOfStock', 'Out of Stock')
                 : added
-                ? '✓ Added to Cart!'
-                : 'Add to Cart'}
+                ? t('common.added', '✓ Added to Cart!')
+                : t('common.addToCart', 'Add to Cart')}
             </button>
 
             <div className="grid grid-cols-2 gap-3">
@@ -255,14 +257,14 @@ export default function ProductDetailPage() {
                 }}
               >
                 <MessageCircle size={18} />
-                Inquire
+                {t('product.inquire', 'Inquire')}
               </a>
 
               <button
                 onClick={(e) => { 
                   e.preventDefault(); 
                   if (!isSignedIn) {
-                    alert('Please log in to add items to your wishlist.');
+                    alert(t('common.loginRequiredWishlist', 'Please log in to add items to your wishlist.'));
                     return;
                   }
                   toggleWishlist(product, user.id); 
@@ -275,7 +277,7 @@ export default function ProductDetailPage() {
                 }}
               >
                 <Heart size={18} fill={isInWishlist ? '#ef4444' : 'transparent'} strokeWidth={1.5} />
-                Wishlist
+                {t('product.wishlist', 'Wishlist')}
               </button>
             </div>
           </div>
@@ -299,7 +301,7 @@ export default function ProductDetailPage() {
             className="text-2xl font-extrabold mb-8 text-center"
             style={{ color: 'var(--morry-on-surface)', fontFamily: 'Plus Jakarta Sans, sans-serif' }}
           >
-            You May Also Like
+            {t('product.related', 'You May Also Like')}
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
             {relatedProducts.map(p => (

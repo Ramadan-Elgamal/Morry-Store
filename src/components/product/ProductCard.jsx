@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ShoppingBag, Star, Eye, Heart } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { useUser } from '@clerk/clerk-react'
 import { useCartStore } from '@/store/useCartStore'
 import { useWishlistStore } from '@/store/useWishlistStore'
@@ -21,6 +22,7 @@ const CATEGORY_EMOJI = {
 }
 
 export default function ProductCard({ product, selectable = false, selected = false, onSelect = null }) {
+  const { t } = useTranslation()
   const { user, isSignedIn } = useUser()
   const [adding, setAdding] = useState(false)
   const addItem = useCartStore((s) => s.addItem)
@@ -40,7 +42,7 @@ export default function ProductCard({ product, selectable = false, selected = fa
     e.preventDefault()
     e.stopPropagation()
     if (!isSignedIn) {
-      alert('Please log in to add items to your wishlist.')
+      alert(t('common.loginRequiredWishlist', 'Please log in to add items to your wishlist.'))
       return
     }
     toggleWishlist(product, user.id)
@@ -114,7 +116,7 @@ export default function ProductCard({ product, selectable = false, selected = fa
                   className="px-2.5 py-0.5 rounded-full text-xs font-bold text-white animate-fade-in"
                   style={{ background: 'var(--morry-accent)' }}
                 >
-                  ⭐ Featured
+                  {t('common.featured', '⭐ Featured')}
                 </span>
               )}
               {product.age_range && (
@@ -125,7 +127,7 @@ export default function ProductCard({ product, selectable = false, selected = fa
                     color: 'var(--morry-on-secondary-container)',
                   }}
                 >
-                  {product.age_range} yrs
+                  {product.age_range} {t('common.yrs', 'yrs')}
                 </span>
               )}
             </>
@@ -143,7 +145,7 @@ export default function ProductCard({ product, selectable = false, selected = fa
             style={{ background: 'var(--morry-primary)' }}
           >
             <ShoppingBag size={15} />
-            {adding ? 'Added! ✓' : 'Add to Cart'}
+            {adding ? t('common.added', 'Added! ✓') : t('common.addToCart', 'Add to Cart')}
           </button>
         </div>
       </div>

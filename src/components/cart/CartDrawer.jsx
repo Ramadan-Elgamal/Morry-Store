@@ -1,9 +1,11 @@
 import { Link } from 'react-router-dom'
 import { X, ShoppingBag, Minus, Plus, Trash2, ArrowRight } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { useCartStore } from '@/store/useCartStore'
 import { formatPrice } from '@/lib/utils'
 
 export default function CartDrawer({ open, onClose }) {
+  const { t } = useTranslation()
   const items = useCartStore((s) => s.items)
   const updateQuantity = useCartStore((s) => s.updateQuantity)
   const removeItem = useCartStore((s) => s.removeItem)
@@ -40,7 +42,7 @@ export default function CartDrawer({ open, onClose }) {
               className="font-bold text-lg"
               style={{ color: 'var(--morry-on-surface)', fontFamily: 'Plus Jakarta Sans, sans-serif' }}
             >
-              Cart
+              {t('cart.title')}
             </h2>
             {items.length > 0 && (
               <span
@@ -72,10 +74,10 @@ export default function CartDrawer({ open, onClose }) {
                 <ShoppingBag size={28} style={{ color: 'var(--morry-on-surface-variant)' }} />
               </div>
               <p className="font-semibold mb-1" style={{ color: 'var(--morry-on-surface)' }}>
-                Your cart is empty
+                {t('cart.empty')}
               </p>
               <p className="text-sm" style={{ color: 'var(--morry-on-surface-variant)' }}>
-                Add some games to get started!
+                {t('cart.emptySubtitle', 'Add some games to get started!')}
               </p>
               <Link
                 to="/shop"
@@ -83,7 +85,7 @@ export default function CartDrawer({ open, onClose }) {
                 className="mt-5 px-5 py-2.5 rounded-xl text-sm font-semibold text-white transition-transform hover:scale-105"
                 style={{ background: 'var(--morry-primary)' }}
               >
-                Browse Shop
+                {t('cart.explore')}
               </Link>
             </div>
           ) : (
@@ -107,7 +109,7 @@ export default function CartDrawer({ open, onClose }) {
           >
             <div className="flex items-center justify-between">
               <span className="font-semibold" style={{ color: 'var(--morry-on-surface)' }}>
-                Subtotal
+                {t('cart.subtotal')}
               </span>
               <span
                 className="text-xl font-extrabold"
@@ -123,7 +125,7 @@ export default function CartDrawer({ open, onClose }) {
               className="flex items-center justify-center gap-2 w-full py-3 rounded-xl text-white font-semibold text-sm transition-all hover:scale-[1.02] active:scale-[0.98] btn-bounce"
               style={{ background: 'var(--morry-primary)' }}
             >
-              Checkout <ArrowRight size={16} />
+              {t('cart.checkout')} <ArrowRight size={16} />
             </Link>
             <Link
               to="/shop"
@@ -131,7 +133,7 @@ export default function CartDrawer({ open, onClose }) {
               className="block text-center text-sm font-semibold py-2.5 rounded-xl transition-colors hover:bg-[var(--morry-surface-container)]"
               style={{ color: 'var(--morry-on-surface)' }}
             >
-              Continue Shopping
+              {t('cart.continueShopping', 'Continue Shopping')}
             </Link>
           </div>
         )}

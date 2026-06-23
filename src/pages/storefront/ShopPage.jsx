@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { SlidersHorizontal, X } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { useProducts } from '@/hooks/useProducts'
 import ProductGrid from '@/components/product/ProductGrid'
 import FilterSidebar from '@/components/product/FilterSidebar'
 import { CATEGORY_LABELS } from '@/lib/utils'
 
 export default function ShopPage() {
+  const { t } = useTranslation()
   const [searchParams] = useSearchParams()
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false)
 
@@ -34,10 +36,10 @@ export default function ShopPage() {
               fontFamily: 'Plus Jakarta Sans, sans-serif',
             }}
           >
-            {filters.category ? CATEGORY_LABELS[filters.category] || filters.category : 'All Games'}
+            {filters.category ? t(`home.category.${filters.category}.label`, CATEGORY_LABELS[filters.category]) : t('shop.allGames', 'All Games')}
           </h1>
           <p style={{ color: 'var(--morry-on-surface-variant)' }}>
-            {loading ? 'Loading...' : `${products.length} product${products.length !== 1 ? 's' : ''} found`}
+            {loading ? t('shop.loading', 'Loading...') : t('shop.productsFound', { count: products.length, defaultValue: '{{count}} products found' })}
           </p>
 
           {/* Active filter chips */}
@@ -81,7 +83,7 @@ export default function ShopPage() {
                 }}
               >
                 <SlidersHorizontal size={15} />
-                Filters
+                {t('shop.filters', 'Filters')}
                 {activeFilterCount > 0 && (
                   <span
                     className="w-5 h-5 rounded-full text-[10px] font-bold text-white flex items-center justify-center"
@@ -103,11 +105,11 @@ export default function ShopPage() {
         <div className="fixed inset-0 z-50 flex">
           <div className="flex-1 bg-black/30" onClick={() => setMobileFilterOpen(false)} />
           <div
-            className="w-72 h-full overflow-y-auto p-6 animate-slide-in-right"
+            className="w-72 h-full overflow-y-auto p-6 animate-slide-in-right rtl:animate-slide-in-left rtl:right-auto rtl:left-0"
             style={{ background: 'var(--morry-surface-lowest)' }}
           >
             <div className="flex items-center justify-between mb-6">
-              <h3 className="font-bold" style={{ color: 'var(--morry-on-surface)' }}>Filters</h3>
+              <h3 className="font-bold" style={{ color: 'var(--morry-on-surface)' }}>{t('shop.filters', 'Filters')}</h3>
               <button onClick={() => setMobileFilterOpen(false)}>
                 <X size={20} style={{ color: 'var(--morry-on-surface)' }} />
               </button>

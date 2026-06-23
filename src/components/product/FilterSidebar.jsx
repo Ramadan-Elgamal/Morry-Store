@@ -1,5 +1,6 @@
 import { X } from 'lucide-react'
 import { CATEGORY_LABELS, AGE_RANGES } from '@/lib/utils'
+import { useTranslation } from 'react-i18next'
 
 const CATEGORIES = Object.entries(CATEGORY_LABELS)
 
@@ -11,6 +12,7 @@ const CATEGORY_ICONS = {
 }
 
 export default function FilterSidebar({ filters, onFilterChange, onClearFilters }) {
+  const { t } = useTranslation()
   const hasActiveFilters = filters.category || filters.ageRange || filters.search
 
   return (
@@ -21,7 +23,7 @@ export default function FilterSidebar({ filters, onFilterChange, onClearFilters 
           className="font-bold text-sm uppercase tracking-widest"
           style={{ color: 'var(--morry-on-surface)', letterSpacing: '0.08em' }}
         >
-          Filters
+          {t('shop.filters', 'Filters')}
         </h3>
         {hasActiveFilters && (
           <button
@@ -29,7 +31,7 @@ export default function FilterSidebar({ filters, onFilterChange, onClearFilters 
             className="flex items-center gap-1 text-xs font-semibold transition-colors hover:text-[var(--morry-primary)]"
             style={{ color: 'var(--morry-on-surface-variant)' }}
           >
-            <X size={12} /> Clear all
+            <X size={12} /> {t('shop.clearAll', 'Clear all')}
           </button>
         )}
       </div>
@@ -40,12 +42,12 @@ export default function FilterSidebar({ filters, onFilterChange, onClearFilters 
           className="block text-xs font-semibold mb-2 uppercase tracking-wider"
           style={{ color: 'var(--morry-on-surface-variant)' }}
         >
-          Search
+          {t('shop.searchLabel', 'Search')}
         </label>
         <input
           id="product-search"
           type="text"
-          placeholder="Search games..."
+          placeholder={t('shop.searchPlaceholder', 'Search games...')}
           value={filters.search}
           onChange={(e) => onFilterChange('search', e.target.value)}
           className="w-full px-3 py-2 rounded-xl border text-sm focus:outline-none focus:ring-2"
@@ -63,7 +65,7 @@ export default function FilterSidebar({ filters, onFilterChange, onClearFilters 
           className="block text-xs font-semibold mb-3 uppercase tracking-wider"
           style={{ color: 'var(--morry-on-surface-variant)' }}
         >
-          Category
+          {t('shop.categoryLabel', 'Category')}
         </label>
         <div className="space-y-1">
           <button
@@ -76,7 +78,7 @@ export default function FilterSidebar({ filters, onFilterChange, onClearFilters 
               color: !filters.category ? '#fff' : 'var(--morry-on-surface)',
             }}
           >
-            🎮 All Games
+            🎮 {t('shop.allGames', 'All Games')}
           </button>
           {CATEGORIES.map(([value, label]) => (
             <button
@@ -94,7 +96,7 @@ export default function FilterSidebar({ filters, onFilterChange, onClearFilters 
                   filters.category === value ? '#fff' : 'var(--morry-on-surface)',
               }}
             >
-              {CATEGORY_ICONS[value]} {label}
+              {CATEGORY_ICONS[value]} {t(`home.category.${value}.label`, label)}
             </button>
           ))}
         </div>
@@ -106,7 +108,7 @@ export default function FilterSidebar({ filters, onFilterChange, onClearFilters 
           className="block text-xs font-semibold mb-3 uppercase tracking-wider"
           style={{ color: 'var(--morry-on-surface-variant)' }}
         >
-          Age Range
+          {t('shop.ageRangeLabel', 'Age Range')}
         </label>
         <div className="flex flex-wrap gap-2">
           {AGE_RANGES.map((range) => (
@@ -125,7 +127,7 @@ export default function FilterSidebar({ filters, onFilterChange, onClearFilters 
                   filters.ageRange === range ? '#fff' : 'var(--morry-on-surface)',
               }}
             >
-              {range} yrs
+              {range} {t('common.yrs', 'yrs')}
             </button>
           ))}
         </div>

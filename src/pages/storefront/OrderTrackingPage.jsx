@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useSearchParams, Link } from 'react-router-dom'
 import { useOrderTracking } from '@/hooks/useOrderTracking'
 import { formatPrice, ORDER_STATUSES } from '@/lib/utils'
+import { useTranslation } from 'react-i18next'
 import {
   Search,
   Package,
@@ -55,6 +56,7 @@ const STATUS_META = {
 }
 
 export default function OrderTrackingPage() {
+  const { t } = useTranslation()
   const [searchParams] = useSearchParams()
   const { order, loading, error, trackOrder, reset } = useOrderTracking()
 
@@ -76,10 +78,10 @@ export default function OrderTrackingPage() {
 
   function validate() {
     const e = {}
-    if (!form.orderNumber.trim()) e.orderNumber = 'Order number is required'
-    if (!form.phone.trim()) e.phone = 'Phone number is required'
+    if (!form.orderNumber.trim()) e.orderNumber = t('track.orderRequired', 'Order number is required')
+    if (!form.phone.trim()) e.phone = t('validation.phoneRequired', 'Phone number is required')
     else if (!/^01[0-9]{9}$/.test(form.phone.trim()))
-      e.phone = 'Enter a valid Egyptian phone number'
+      e.phone = t('validation.phoneInvalid', 'Enter a valid Egyptian phone number')
     return e
   }
 
@@ -108,10 +110,10 @@ export default function OrderTrackingPage() {
           className="font-extrabold text-3xl mb-1"
           style={{ color: 'var(--morry-on-surface)', fontFamily: 'Plus Jakarta Sans, sans-serif' }}
         >
-          Track Your Order
+          {t('track.title', 'Track Your Order')}
         </h1>
         <p style={{ color: 'var(--morry-on-surface-variant)' }}>
-          Enter your order number and phone number to see the latest status.
+          {t('track.subtitle', 'Enter your order number and phone number to see the latest status.')}
         </p>
       </div>
 
@@ -123,7 +125,7 @@ export default function OrderTrackingPage() {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <TrackField
-              label="Order Number"
+              label={t('track.orderNumber', 'Order Number')}
               id="orderNumber"
               name="orderNumber"
               type="text"
@@ -134,7 +136,7 @@ export default function OrderTrackingPage() {
               icon={<Package size={15} />}
             />
             <TrackField
-              label="Phone Number"
+              label={t('checkout.phone', 'Phone Number *').replace(' *', '')}
               id="phone"
               name="phone"
               type="tel"
@@ -156,12 +158,12 @@ export default function OrderTrackingPage() {
             {loading ? (
               <>
                 <Loader2 size={16} className="animate-spin" />
-                Searching...
+                {t('track.searching', 'Searching...')}
               </>
             ) : (
               <>
                 <Search size={16} />
-                Track Order
+                {t('track.trackOrderBtn', 'Track Order')}
               </>
             )}
           </button>
@@ -194,7 +196,7 @@ export default function OrderTrackingPage() {
             <ShoppingBag size={32} style={{ color: 'var(--morry-on-surface-variant)' }} />
           </div>
           <p className="text-sm" style={{ color: 'var(--morry-on-surface-variant)' }}>
-            Your order details will appear here once you search.
+            {t('track.emptyState', 'Your order details will appear here once you search.')}
           </p>
         </div>
       )}
@@ -205,6 +207,7 @@ export default function OrderTrackingPage() {
 // ── Order Result ─────────────────────────────────────────────
 
 function OrderResult({ order }) {
+  const { t } = useTranslation()
   const isCancelled = order.status === 'cancelled'
   const items = Array.isArray(order.items) ? order.items : []
   const currentStepIndex = STATUS_STEPS.indexOf(order.status)
@@ -221,12 +224,12 @@ function OrderResult({ order }) {
             className="font-extrabold text-xl"
             style={{ color: 'var(--morry-on-surface)', fontFamily: 'Plus Jakarta Sans, sans-serif' }}
           >
-            Order #{order.order_number}
+            {t('track.orderHash', 'Order #')}{order.order_number}
           </h2>
           <StatusBadge status={order.status} />
         </div>
         <p className="text-sm" style={{ color: 'var(--morry-on-surface-variant)' }}>
-          Placed on {new Date(order.created_at).toLocaleDateString('en-EG', {
+          {t('track.placedOn', 'Placed on')} {new Date(order.created_at).toLocaleDateString('en-EG', {
             year: 'numeric',
             month: 'long',
             day: 'numeric',
@@ -244,7 +247,7 @@ function OrderResult({ order }) {
             className="font-bold text-sm mb-5"
             style={{ color: 'var(--morry-on-surface)', fontFamily: 'Plus Jakarta Sans, sans-serif' }}
           >
-            Order Progress
+            {t('track.orderProgress', 'Order Progress')}
           </h3>
           <div className="relative">
             {/* Progress bar track */}
@@ -289,11 +292,11 @@ function OrderResult({ order }) {
                           color: isCompleted ? 'var(--morry-on-surface)' : 'var(--morry-on-surface-variant)',
                         }}
                       >
-                        {meta.label}
+                        {t(`track.status.${step}.label`, meta.label)}
                       </p>
                       {isCurrent && (
                         <p className="text-xs mt-1 leading-snug" style={{ color: 'var(--morry-on-surface-variant)' }}>
-                          {meta.desc}
+                          {t(`track.status.${step}.desc`, meta.desc)}
                         </p>
                       )}
                     </div>
@@ -411,7 +414,7 @@ function OrderResult({ order }) {
           className="flex-1 flex items-center justify-center gap-2 py-3 rounded-2xl font-semibold text-sm text-white transition-all hover:scale-[1.02]"
           style={{ background: 'var(--morry-primary)' }}
         >
-          <Home size={15} /> Back to Home
+          <Home size={15} /> {t('track.backToHome', 'Back to Home')}
         </Link>
         <Link
           to="/shop"
@@ -422,7 +425,7 @@ function OrderResult({ order }) {
             background: 'var(--morry-surface-lowest)',
           }}
         >
-          <ShoppingBag size={15} /> Shop More
+          <ShoppingBag size={15} /> {t('track.shopMore', 'Shop More')}
         </Link>
       </div>
     </div>
@@ -430,12 +433,13 @@ function OrderResult({ order }) {
 }
 
 function StatusBadge({ status }) {
+  const { t } = useTranslation()
   const meta = ORDER_STATUSES[status]
   return (
     <span
       className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-bold ${meta?.color || ''}`}
     >
-      {meta?.label || status}
+      {t(`track.status.${status}.label`, meta?.label || status)}
     </span>
   )
 }

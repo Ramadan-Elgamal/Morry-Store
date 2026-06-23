@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Heart, ArrowLeft, CheckSquare, Square, ShoppingBag } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { useUser, SignInButton } from '@clerk/clerk-react'
 import { useWishlistStore } from '@/store/useWishlistStore'
 import { useCartStore } from '@/store/useCartStore'
 import ProductCard from '@/components/product/ProductCard'
 
 export default function WishlistPage() {
+  const { t } = useTranslation()
   const { user, isSignedIn } = useUser()
   const items = useWishlistStore((s) => s.items)
   const clearWishlist = useWishlistStore((s) => s.clearWishlist)
@@ -44,10 +46,10 @@ export default function WishlistPage() {
         <div>
           <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 flex items-center gap-3" style={{ color: 'var(--morry-on-surface)' }}>
             <Heart size={32} fill="#ef4444" strokeWidth={0} />
-            My Wishlist
+            {t('wishlist.title', 'My Wishlist')}
           </h1>
           <p className="text-sm font-medium" style={{ color: 'var(--morry-on-surface-variant)' }}>
-            {items.length} {items.length === 1 ? 'item' : 'items'} saved
+            {t('wishlist.itemsSaved', { count: items.length, defaultValue: '{{count}} items saved' })}
           </p>
         </div>
         
@@ -59,14 +61,14 @@ export default function WishlistPage() {
               style={{ color: 'var(--morry-on-surface)' }}
             >
               {selectedIds.size === items.length ? <CheckSquare size={16} /> : <Square size={16} />}
-              Select All
+              {t('wishlist.selectAll', 'Select All')}
             </button>
             <button
               onClick={() => clearWishlist(user.id)}
               className="text-sm font-bold hover:underline"
               style={{ color: 'var(--morry-error)' }}
             >
-              Clear Wishlist
+              {t('wishlist.clearWishlist', 'Clear Wishlist')}
             </button>
           </div>
         )}
@@ -75,7 +77,7 @@ export default function WishlistPage() {
       {items.length > 0 && selectedIds.size > 0 && (
         <div className="mb-8 p-4 rounded-2xl flex items-center justify-between animate-fade-in" style={{ background: 'var(--morry-surface-container)' }}>
           <span className="font-bold text-sm" style={{ color: 'var(--morry-on-surface)' }}>
-            {selectedIds.size} {selectedIds.size === 1 ? 'item' : 'items'} selected
+            {t('wishlist.itemsSelected', { count: selectedIds.size, defaultValue: '{{count}} items selected' })}
           </span>
           <button
             onClick={handleAddSelectedToCart}
@@ -84,7 +86,7 @@ export default function WishlistPage() {
             style={{ background: 'var(--morry-primary)' }}
           >
             <ShoppingBag size={16} />
-            {adding ? 'Added!' : 'Add to Cart'}
+            {adding ? t('common.added', 'Added!') : t('common.addToCart', 'Add to Cart')}
           </button>
         </div>
       )}
@@ -94,16 +96,16 @@ export default function WishlistPage() {
           <div className="w-16 h-16 mx-auto mb-4 rounded-full flex items-center justify-center" style={{ background: 'var(--morry-surface-container)' }}>
             <Heart size={32} style={{ color: 'var(--morry-on-surface-variant)' }} />
           </div>
-          <h2 className="text-xl font-bold mb-2" style={{ color: 'var(--morry-on-surface)' }}>Log in to view your wishlist</h2>
+          <h2 className="text-xl font-bold mb-2" style={{ color: 'var(--morry-on-surface)' }}>{t('wishlist.loginToView', 'Log in to view your wishlist')}</h2>
           <p className="text-sm mb-6" style={{ color: 'var(--morry-on-surface-variant)' }}>
-            Save items you love and access them from any device.
+            {t('wishlist.loginSubtitle', 'Save items you love and access them from any device.')}
           </p>
           <SignInButton mode="modal">
             <button
               className="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-bold text-white transition-transform hover:scale-105 active:scale-95"
               style={{ background: 'var(--morry-primary)' }}
             >
-              Log In
+              {t('navbar.login', 'Log In')}
             </button>
           </SignInButton>
         </div>
@@ -112,17 +114,17 @@ export default function WishlistPage() {
           <div className="w-16 h-16 mx-auto mb-4 rounded-full flex items-center justify-center" style={{ background: 'var(--morry-surface-container)' }}>
             <Heart size={32} style={{ color: 'var(--morry-on-surface-variant)' }} />
           </div>
-          <h2 className="text-xl font-bold mb-2" style={{ color: 'var(--morry-on-surface)' }}>Your wishlist is empty</h2>
+          <h2 className="text-xl font-bold mb-2" style={{ color: 'var(--morry-on-surface)' }}>{t('wishlist.empty', 'Your wishlist is empty')}</h2>
           <p className="text-sm mb-6" style={{ color: 'var(--morry-on-surface-variant)' }}>
-            Save items you love to find them easily later.
+            {t('wishlist.emptySubtitle', 'Save items you love to find them easily later.')}
           </p>
           <Link
             to="/shop"
             className="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-bold text-white transition-transform hover:scale-105 active:scale-95"
             style={{ background: 'var(--morry-primary)' }}
           >
-            <ArrowLeft size={16} />
-            Explore Shop
+            <ArrowLeft size={16} className="rtl:rotate-180" />
+            {t('cart.explore', 'Explore Shop')}
           </Link>
         </div>
       ) : (

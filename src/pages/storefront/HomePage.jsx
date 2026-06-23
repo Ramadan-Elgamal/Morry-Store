@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight, ShieldCheck, Truck, Star, Sparkles } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { useProducts } from '@/hooks/useProducts'
 import ProductCard from '@/components/product/ProductCard'
 import HeroCarousel from '@/components/storefront/HeroCarousel'
@@ -55,6 +56,7 @@ const TRUST_POINTS = [
 ]
 
 export default function HomePage() {
+  const { t } = useTranslation()
   const { products, loading } = useProducts()
   // Sort by sales_count descending to get best sellers, fallback to is_featured or id
   const bestSellers = [...products]
@@ -78,10 +80,10 @@ export default function HomePage() {
               fontFamily: 'Plus Jakarta Sans, sans-serif',
             }}
           >
-            What do they love?
+            {t('home.categoriesTitle', 'What do they love?')}
           </h2>
           <p style={{ color: 'var(--morry-on-surface-variant)' }}>
-            Find the perfect game for every kind of young explorer.
+            {t('home.categoriesSubtitle', 'Find the perfect game for every kind of young explorer.')}
           </p>
         </div>
 
@@ -107,13 +109,13 @@ export default function HomePage() {
                   className="font-bold text-base"
                   style={{ color: 'var(--morry-on-surface)', fontFamily: 'Plus Jakarta Sans, sans-serif' }}
                 >
-                  {label}
+                  {t(`home.category.${slug}.label`, label)}
                 </p>
                 <p
                   className="text-xs mt-1"
                   style={{ color: 'var(--morry-on-surface-variant)' }}
                 >
-                  {desc}
+                  {t(`home.category.${slug}.desc`, desc)}
                 </p>
               </div>
             </Link>
@@ -137,10 +139,10 @@ export default function HomePage() {
                   fontFamily: 'Plus Jakarta Sans, sans-serif',
                 }}
               >
-                ⭐ Featured Picks
+                {t('home.featuredTitle', '⭐ Featured Picks')}
               </h2>
               <p className="mt-2" style={{ color: 'var(--morry-on-surface-variant)' }}>
-                Hand-picked by our team for maximum fun and learning.
+                {t('home.featuredSubtitle', 'Hand-picked by our team for maximum fun and learning.')}
               </p>
             </div>
             <Link
@@ -148,7 +150,7 @@ export default function HomePage() {
               className="hidden md:flex items-center gap-2 text-sm font-semibold transition-colors hover:text-[var(--morry-primary)]"
               style={{ color: 'var(--morry-on-surface-variant)' }}
             >
-              View all <ArrowRight size={14} />
+              {t('home.viewAll', 'View all')} <ArrowRight size={14} className="rtl:rotate-180" />
             </Link>
           </div>
 
@@ -188,7 +190,7 @@ export default function HomePage() {
                 boxShadow: 'var(--morry-shadow-sm)',
               }}
             >
-              View all products <ArrowRight size={14} />
+              {t('home.viewAllProducts', 'View all products')} <ArrowRight size={14} className="rtl:rotate-180" />
             </Link>
           </div>
         </div>
@@ -205,11 +207,10 @@ export default function HomePage() {
               fontFamily: 'Plus Jakarta Sans, sans-serif',
             }}
           >
-            Why Morry?
+            {t('home.whyTitle', 'Why Morry?')}
           </h2>
           <p className="max-w-xl mx-auto" style={{ color: 'var(--morry-on-surface-variant)' }}>
-            We believe that play is the most powerful tool for childhood development.
-            Every product we carry is chosen with care.
+            {t('home.whySubtitle', 'We believe that play is the most powerful tool for childhood development. Every product we carry is chosen with care.')}
           </p>
         </div>
 
@@ -235,10 +236,10 @@ export default function HomePage() {
                 className="font-bold text-lg mb-2"
                 style={{ color: 'var(--morry-on-surface)', fontFamily: 'Plus Jakarta Sans, sans-serif' }}
               >
-                {title}
+                {t(`home.trust.${i}.title`, title)}
               </h3>
               <p className="text-sm leading-relaxed" style={{ color: 'var(--morry-on-surface-variant)' }}>
-                {desc}
+                {t(`home.trust.${i}.desc`, desc)}
               </p>
             </div>
           ))}
@@ -283,13 +284,13 @@ export default function HomePage() {
                   color: 'var(--morry-on-surface)'
                 }}
               >
-                Ready to make their day? 🎉
+                {t('home.ctaTitle', 'Ready to make their day? 🎉')}
               </h2>
               <p 
                 className="mb-8 text-lg"
                 style={{ color: 'var(--morry-on-surface-variant)' }}
               >
-                Browse our full collection and find the perfect gift for your little one. Join our newsletter for updates!
+                {t('home.ctaSubtitle', 'Browse our full collection and find the perfect gift for your little one. Join our newsletter for updates!')}
               </p>
               
               {/* Inline Input + Button mimicking the structure */}
@@ -299,7 +300,7 @@ export default function HomePage() {
               >
                 <input 
                   type="email" 
-                  placeholder="Your email" 
+                  placeholder={t('home.ctaPlaceholder', 'Your email')}
                   className="flex-1 bg-transparent border-none outline-none px-5 text-sm md:text-base"
                   style={{ color: 'var(--morry-on-surface)' }}
                 />
@@ -308,7 +309,7 @@ export default function HomePage() {
                   className="inline-flex items-center justify-center px-6 py-3 md:px-8 md:py-4 rounded-full font-bold text-sm md:text-base transition-all hover:scale-105 active:scale-95 whitespace-nowrap"
                   style={{ background: 'var(--morry-primary)', color: 'white' }}
                 >
-                  Subscribe
+                  {t('home.ctaButton', 'Subscribe')}
                 </Link>
               </div>
             </div>

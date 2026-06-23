@@ -1,26 +1,27 @@
 import React, { useState } from 'react'
 import { ChevronDown } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
-const faqs = [
+const getFaqs = (t) => [
   {
-    question: "How can I pay for my order?",
-    answer: "We like to make paying easy. You can pay with Vodafone Cash from your phone, or you can choose Cash on Delivery and pay the driver when your games arrive at your door."
+    question: t('faq.q1', "How can I pay for my order?"),
+    answer: t('faq.a1', "We like to make paying easy. You can pay with Vodafone Cash from your phone, or you can choose Cash on Delivery and pay the driver when your games arrive at your door.")
   },
   {
-    question: "What kind of games do you sell?",
-    answer: "We sell physical, fun, and safe games for kids. Right now, we have a great selection of puzzles, and we are always adding new things like building blocks and learning games."
+    question: t('faq.q2', "What kind of games do you sell?"),
+    answer: t('faq.a2', "We sell physical, fun, and safe games for kids. Right now, we have a great selection of puzzles, and we are always adding new things like building blocks and learning games.")
   },
   {
-    question: "How does shipping work?",
-    answer: "We deliver the games straight to your home. When you buy a game, just give us your full name, phone number, and exact address. We will pack your order and send it to you quickly."
+    question: t('faq.q3', "How does shipping work?"),
+    answer: t('faq.a3', "We deliver the games straight to your home. When you buy a game, just give us your full name, phone number, and exact address. We will pack your order and send it to you quickly.")
   },
   {
-    question: "Do I need to make an account to buy a game?",
-    answer: "No, you do not need an account. You can easily buy games as a guest. Just fill in your shipping details at checkout, and we will take care of the rest."
+    question: t('faq.q4', "Do I need to make an account to buy a game?"),
+    answer: t('faq.a4', "No, you do not need an account. You can easily buy games as a guest. Just fill in your shipping details at checkout, and we will take care of the rest.")
   },
   {
-    question: "What if there is a problem with my order?",
-    answer: "We want you and your child to be happy. If a game is missing a piece or arrives damaged, just call us or send us a message. We will work with you to fix the problem fast."
+    question: t('faq.q5', "What if there is a problem with my order?"),
+    answer: t('faq.a5', "We want you and your child to be happy. If a game is missing a piece or arrives damaged, just call us or send us a message. We will work with you to fix the problem fast.")
   }
 ]
 
@@ -69,7 +70,10 @@ function FAQItem({ faq, isOpen, onClick }) {
 }
 
 export default function FAQSection() {
+  const { t } = useTranslation()
   const [openIndex, setOpenIndex] = useState(0)
+
+  const faqs = getFaqs(t)
 
   return (
     <section className="py-24" style={{ background: 'var(--morry-surface-container)' }}>
@@ -83,10 +87,10 @@ export default function FAQSection() {
               fontFamily: 'Plus Jakarta Sans, sans-serif',
             }}
           >
-            Frequently Asked Questions
+            {t('faq.title', 'Frequently Asked Questions')}
           </h2>
           <p className="max-w-2xl mx-auto text-lg" style={{ color: 'var(--morry-on-surface-variant)' }}>
-            Everything you need to know about buying games for your little ones.
+            {t('faq.subtitle', 'Everything you need to know about buying games for your little ones.')}
           </p>
         </div>
 
