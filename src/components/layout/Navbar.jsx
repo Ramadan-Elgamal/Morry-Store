@@ -22,7 +22,7 @@ export default function Navbar() {
     { label: 'Shop', to: '/shop' },
     { label: 'Puzzles', to: '/shop?category=puzzle' },
     { label: 'Track Order', to: '/track-order' },
-    { label: 'About', to: '/#about' },
+    { label: 'About', to: '/about' },
   ]
 
   return (
