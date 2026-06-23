@@ -87,9 +87,9 @@ export default function Footer() {
             </h3>
             <ul className="space-y-2">
               {[
-                { label: 'About Morry', to: '/#about' },
-                { label: 'Shipping Info', to: '/#shipping' },
-                { label: 'Returns', to: '/#returns' },
+                { label: 'About Morry', to: '/about' },
+                { label: 'Shipping Info', to: '/shipping' },
+                { label: 'Returns', to: '/returns' },
               ].map((link) => (
                 <li key={link.label}>
                   <Link
