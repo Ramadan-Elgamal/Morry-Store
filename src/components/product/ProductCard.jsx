@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ShoppingBag, Star, Eye } from 'lucide-react'
+import { ShoppingBag, Star, Eye, Heart } from 'lucide-react'
 import { useCartStore } from '@/store/useCartStore'
+import { useWishlistStore } from '@/store/useWishlistStore'
 import { formatPrice, truncate } from '@/lib/utils'
 
 const CATEGORY_GRADIENTS = {
@@ -21,6 +22,8 @@ const CATEGORY_EMOJI = {
 export default function ProductCard({ product }) {
   const [adding, setAdding] = useState(false)
   const addItem = useCartStore((s) => s.addItem)
+  const toggleWishlist = useWishlistStore((s) => s.toggleItem)
+  const isInWishlist = useWishlistStore((s) => s.isInWishlist(product.id))
   const hasImage = product.images && product.images.length > 0
 
   async function handleAddToCart(e) {
@@ -29,6 +32,12 @@ export default function ProductCard({ product }) {
     addItem(product, 1)
     await new Promise((r) => setTimeout(r, 600))
     setAdding(false)
+  }
+
+  const handleWishlistClick = (e) => {
+    e.preventDefault()
+    e.stopPropagation()
+    toggleWishlist(product)
   }
 
   return (
@@ -62,8 +71,21 @@ export default function ProductCard({ product }) {
           </div>
         )}
 
+        {/* Wishlist Button */}
+        <button
+          onClick={handleWishlistClick}
+          className="absolute top-3 right-3 p-2 rounded-full z-10 transition-all hover:scale-110 active:scale-95"
+          style={{ 
+            background: 'var(--morry-surface)',
+            boxShadow: 'var(--morry-shadow-sm)',
+            color: isInWishlist ? '#ef4444' : 'var(--morry-on-surface-variant)'
+          }}
+        >
+          <Heart size={16} fill={isInWishlist ? '#ef4444' : 'transparent'} strokeWidth={1.5} />
+        </button>
+
         {/* Badges */}
-        <div className="absolute top-3 left-3 flex flex-col gap-1.5">
+        <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-10">
           {product.is_featured && (
             <span
               className="px-2.5 py-0.5 rounded-full text-xs font-bold text-white animate-fade-in"

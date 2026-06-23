@@ -18,6 +18,7 @@ import MyOrdersPage from '@/pages/storefront/MyOrdersPage'
 import AboutPage from '@/pages/storefront/AboutPage'
 import ShippingPage from '@/pages/storefront/ShippingPage'
 import ReturnsPage from '@/pages/storefront/ReturnsPage'
+import WishlistPage from '@/pages/storefront/WishlistPage'
 
 // Admin pages
 import AdminDashboardPage from '@/pages/admin/AdminDashboardPage'
@@ -58,6 +59,7 @@ export default function App() {
             <Route path="about" element={<AboutPage />} />
             <Route path="shipping" element={<ShippingPage />} />
             <Route path="returns" element={<ReturnsPage />} />
+            <Route path="wishlist" element={<WishlistPage />} />
           </Route>
 
           {/* ── Admin ──────────────────────────────────────── */}

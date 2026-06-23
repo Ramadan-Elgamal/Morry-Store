@@ -93,3 +93,28 @@ create index if not exists idx_orders_status       on orders (status);
 create index if not exists idx_orders_created_at   on orders (created_at desc);
 create index if not exists idx_orders_order_number  on orders (order_number);
 create index if not exists idx_orders_clerk_user_id on orders (clerk_user_id);
+
+-- ── Product Reviews ──────────────────────────────────────────
+create table if not exists product_reviews (
+  id                uuid primary key default gen_random_uuid(),
+  product_id        uuid not null references products(id) on delete cascade,
+  clerk_user_id     text not null,
+  user_name         text not null,
+  rating            integer not null check (rating >= 1 and rating <= 5),
+  comment           text,
+  status            text not null default 'approved',
+  created_at        timestamptz not null default now()
+);
+
+alter table product_reviews enable row level security;
+
+create policy "Public can read approved reviews"
+  on product_reviews for select
+  using (status = 'approved');
+
+create policy "Authenticated users can insert reviews"
+  on product_reviews for insert
+  with check (true);
+
+create index if not exists idx_product_reviews_product_id on product_reviews (product_id);
+create index if not exists idx_product_reviews_status on product_reviews (status);

@@ -1,16 +1,21 @@
 import { useState, useEffect } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
-import { ShoppingBag, Menu, X, User, Package } from 'lucide-react'
+import { ShoppingBag, Menu, X, User, Package, Heart } from 'lucide-react'
 import { SignedIn, SignedOut, SignInButton, SignUpButton, UserButton, useUser } from '@clerk/clerk-react'
 import { useCartStore } from '@/store/useCartStore'
+import { useWishlistStore } from '@/store/useWishlistStore'
 import CartDrawer from '@/components/cart/CartDrawer'
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [cartOpen, setCartOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  
   const items = useCartStore((s) => s.items)
   const itemCount = items.reduce((sum, i) => sum + i.quantity, 0)
+  
+  const wishlistItems = useWishlistStore((s) => s.items)
+  const wishlistCount = wishlistItems.length
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20)
@@ -120,6 +125,27 @@ export default function Navbar() {
                 <UserButton afterSignOutUrl="/" />
               </div>
             </SignedIn>
+
+            <Link
+              to="/wishlist"
+              id="wishlist-button"
+              aria-label="View wishlist"
+              className="relative p-2 rounded-xl transition-all duration-200 hover:bg-[var(--color-surface-container)] hover:scale-110 active:scale-95"
+            >
+              <Heart
+                size={22}
+                strokeWidth={2}
+                style={{ color: 'var(--color-on-surface)' }}
+              />
+              {wishlistCount > 0 && (
+                <span
+                  className="absolute -top-1 -right-1 w-5 h-5 rounded-full text-[10px] font-bold text-white flex items-center justify-center animate-bounce"
+                  style={{ background: '#ef4444' }}
+                >
+                  {wishlistCount > 9 ? '9+' : wishlistCount}
+                </span>
+              )}
+            </Link>
 
             <button
               id="cart-button"

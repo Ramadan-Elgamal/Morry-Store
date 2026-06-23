@@ -1,10 +1,13 @@
 import { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { ShoppingBag, ArrowLeft, Minus, Plus, Star, Package, MessageCircle } from 'lucide-react'
+import { ShoppingBag, ArrowLeft, Minus, Plus, Star, Package, MessageCircle, Heart } from 'lucide-react'
 import { useProduct, useProducts } from '@/hooks/useProducts'
 import { useCartStore } from '@/store/useCartStore'
+import { useWishlistStore } from '@/store/useWishlistStore'
+import { useReviews } from '@/hooks/useReviews'
 import { formatPrice, CATEGORY_LABELS } from '@/lib/utils'
 import ProductCard from '@/components/product/ProductCard'
+import ProductReviews from '@/components/product/ProductReviews'
 
 const CATEGORY_GRADIENTS = {
   puzzle: 'from-orange-100 to-amber-200',
@@ -22,6 +25,10 @@ export default function ProductDetailPage() {
   const { product, loading } = useProduct(slug)
   const { allProducts } = useProducts()
   const addItem = useCartStore((s) => s.addItem)
+  const toggleWishlist = useWishlistStore((s) => s.toggleItem)
+  const isInWishlist = useWishlistStore((s) => s.isInWishlist(product?.id))
+  
+  const { reviews, loading: reviewsLoading, error: reviewsError, averageRating, totalReviews, submitReview } = useReviews(product?.id)
 
   const [quantity, setQuantity] = useState(1)
   const [activeImage, setActiveImage] = useState(0)
@@ -163,10 +170,13 @@ export default function ProductDetailPage() {
 
           {/* Stars */}
           <div className="flex items-center gap-1.5 mb-4">
-            {[1, 2, 3, 4, 5].map((s) => (
-              <Star key={s} size={16} fill="#e8b059" strokeWidth={0} style={{ color: '#e8b059' }} />
-            ))}
-            <span className="text-sm ml-1" style={{ color: 'var(--morry-on-surface-variant)' }}>5.0</span>
+            <Star size={16} fill="#e8b059" strokeWidth={0} style={{ color: '#e8b059' }} />
+            <span className="text-sm font-bold ml-1" style={{ color: 'var(--morry-on-surface)' }}>
+              {totalReviews > 0 ? averageRating : 'New'}
+            </span>
+            <span className="text-sm ml-1" style={{ color: 'var(--morry-on-surface-variant)' }}>
+              ({totalReviews} {totalReviews === 1 ? 'review' : 'reviews'})
+            </span>
           </div>
 
           {/* Price */}
@@ -230,23 +240,48 @@ export default function ProductDetailPage() {
                 : 'Add to Cart'}
             </button>
 
-            <a
-              href={`https://wa.me/201013577276?text=${encodeURIComponent(`Hi Morry Store! I have a question about this product:\n\n*${product.name}*\nURL: ${window.location.href}`)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center justify-center gap-3 w-full py-4 rounded-2xl font-bold text-base transition-all hover:scale-[1.02] active:scale-[0.98] btn-bounce"
-              style={{ 
-                background: 'var(--morry-surface-container)', 
-                color: '#25D366', 
-                border: '1px solid #25D366'
-              }}
-            >
-              <MessageCircle size={20} />
-              Inquire on WhatsApp
-            </a>
+            <div className="grid grid-cols-2 gap-3">
+              <a
+                href={`https://wa.me/201013577276?text=${encodeURIComponent(`Hi Morry Store! I have a question about this product:\n\n*${product.name}*\nURL: ${window.location.href}`)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-center gap-2 w-full py-4 rounded-2xl font-bold text-sm transition-all hover:scale-[1.02] active:scale-[0.98] btn-bounce"
+                style={{ 
+                  background: 'var(--morry-surface-container)', 
+                  color: '#25D366', 
+                  border: '1px solid #25D366'
+                }}
+              >
+                <MessageCircle size={18} />
+                Inquire
+              </a>
+
+              <button
+                onClick={(e) => { e.preventDefault(); toggleWishlist(product); }}
+                className="flex items-center justify-center gap-2 w-full py-4 rounded-2xl font-bold text-sm transition-all hover:scale-[1.02] active:scale-[0.98] btn-bounce"
+                style={{ 
+                  background: 'var(--morry-surface-container)', 
+                  color: isInWishlist ? '#ef4444' : 'var(--morry-on-surface)',
+                  border: `1px solid ${isInWishlist ? '#ef4444' : 'var(--morry-outline-variant)'}`
+                }}
+              >
+                <Heart size={18} fill={isInWishlist ? '#ef4444' : 'transparent'} strokeWidth={1.5} />
+                Wishlist
+              </button>
+            </div>
           </div>
         </div>
       </div>
+
+      {/* Reviews Section */}
+      <ProductReviews 
+        reviews={reviews} 
+        loading={reviewsLoading} 
+        error={reviewsError} 
+        averageRating={averageRating} 
+        totalReviews={totalReviews} 
+        submitReview={submitReview} 
+      />
 
       {/* Related Products Section */}
       {relatedProducts && relatedProducts.length > 0 && (
