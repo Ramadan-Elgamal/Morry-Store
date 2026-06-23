@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { ShoppingBag, Menu, X, User, Package } from 'lucide-react'
-import { SignedIn, SignedOut, SignInButton, SignUpButton, UserButton } from '@clerk/clerk-react'
+import { SignedIn, SignedOut, SignInButton, SignUpButton, UserButton, useUser } from '@clerk/clerk-react'
 import { useCartStore } from '@/store/useCartStore'
 import CartDrawer from '@/components/cart/CartDrawer'
 
@@ -18,10 +18,17 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
+  const { user } = useUser()
+  const isAdmin = user?.publicMetadata?.role === 'admin'
+
   const navLinks = [
     { label: 'Shop', to: '/shop' },
-    { label: 'Puzzles', to: '/shop?category=puzzle' },
-    { label: 'Track Order', to: '/track-order' },
+    ...(!isAdmin ? [
+      { label: 'Puzzles', to: '/shop?category=puzzle' },
+      { label: 'Track Order', to: '/track-order' }
+    ] : [
+      { label: 'Admin Dashboard', to: '/admin' }
+    ]),
     { label: 'About', to: '/about' },
   ]
 
@@ -84,18 +91,20 @@ export default function Navbar() {
             </SignedOut>
             <SignedIn>
               <div className="hidden md:flex items-center gap-2 mr-2">
-                <NavLink
-                  to="/my-orders"
-                  className={({ isActive }) =>
-                    `flex items-center gap-1.5 text-sm font-semibold transition-colors duration-200 px-3 py-2 rounded-xl ${
-                      isActive
-                        ? 'text-[var(--color-primary)] bg-[var(--morry-surface-container)]'
-                        : 'text-[var(--color-on-surface)] hover:text-[var(--color-primary)] hover:bg-[var(--morry-surface-container)]'
-                    }`
-                  }
-                >
-                  <Package size={15} /> My Orders
-                </NavLink>
+                {!isAdmin && (
+                  <NavLink
+                    to="/my-orders"
+                    className={({ isActive }) =>
+                      `flex items-center gap-1.5 text-sm font-semibold transition-colors duration-200 px-3 py-2 rounded-xl ${
+                        isActive
+                          ? 'text-[var(--color-primary)] bg-[var(--morry-surface-container)]'
+                          : 'text-[var(--color-on-surface)] hover:text-[var(--color-primary)] hover:bg-[var(--morry-surface-container)]'
+                      }`
+                    }
+                  >
+                    <Package size={15} /> My Orders
+                  </NavLink>
+                )}
                 <NavLink
                   to="/profile"
                   className={({ isActive }) =>
@@ -186,14 +195,16 @@ export default function Navbar() {
             </SignedOut>
             <SignedIn>
               <div className="flex flex-col gap-2 mt-2 pt-4 border-t" style={{ borderColor: 'var(--color-outline-variant)' }}>
-                <NavLink
-                  to="/my-orders"
-                  onClick={() => setMenuOpen(false)}
-                  className="flex items-center gap-2 text-sm font-semibold py-1 transition-colors hover:text-[var(--color-primary)]"
-                  style={{ color: 'var(--color-on-surface)' }}
-                >
-                  <Package size={14} /> My Orders
-                </NavLink>
+                {!isAdmin && (
+                  <NavLink
+                    to="/my-orders"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex items-center gap-2 text-sm font-semibold py-1 transition-colors hover:text-[var(--color-primary)]"
+                    style={{ color: 'var(--color-on-surface)' }}
+                  >
+                    <Package size={14} /> My Orders
+                  </NavLink>
+                )}
                 <NavLink
                   to="/profile"
                   onClick={() => setMenuOpen(false)}
