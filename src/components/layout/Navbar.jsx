@@ -4,6 +4,7 @@ import { ShoppingBag, Menu, X, User, Package, Heart } from 'lucide-react'
 import { SignedIn, SignedOut, SignInButton, SignUpButton, UserButton, useUser } from '@clerk/clerk-react'
 import { useCartStore } from '@/store/useCartStore'
 import { useWishlistStore } from '@/store/useWishlistStore'
+import { useProducts } from '@/hooks/useProducts'
 import CartDrawer from '@/components/cart/CartDrawer'
 
 export default function Navbar() {
@@ -17,14 +18,25 @@ export default function Navbar() {
   const wishlistItems = useWishlistStore((s) => s.items)
   const wishlistCount = wishlistItems.length
 
+  const { user, isLoaded, isSignedIn } = useUser()
+  const isAdmin = user?.publicMetadata?.role === 'admin'
+  const fetchWishlist = useWishlistStore((s) => s.fetchWishlist)
+  const clearWishlistLocal = useWishlistStore((s) => s.clearWishlist)
+  const { allProducts } = useProducts()
+
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20)
     window.addEventListener('scroll', handleScroll)
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
-  const { user } = useUser()
-  const isAdmin = user?.publicMetadata?.role === 'admin'
+  useEffect(() => {
+    if (isLoaded && isSignedIn && user?.id && allProducts.length > 0) {
+      fetchWishlist(user.id, allProducts)
+    } else if (isLoaded && !isSignedIn) {
+      clearWishlistLocal(null)
+    }
+  }, [isLoaded, isSignedIn, user?.id, allProducts.length, fetchWishlist, clearWishlistLocal])
 
   const navLinks = [
     { label: 'Shop', to: '/shop' },

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ShoppingBag, Star, Eye, Heart } from 'lucide-react'
+import { useUser } from '@clerk/clerk-react'
 import { useCartStore } from '@/store/useCartStore'
 import { useWishlistStore } from '@/store/useWishlistStore'
 import { formatPrice, truncate } from '@/lib/utils'
@@ -19,7 +20,8 @@ const CATEGORY_EMOJI = {
   coloring: '🎨',
 }
 
-export default function ProductCard({ product }) {
+export default function ProductCard({ product, selectable = false, selected = false, onSelect = null }) {
+  const { user, isSignedIn } = useUser()
   const [adding, setAdding] = useState(false)
   const addItem = useCartStore((s) => s.addItem)
   const toggleWishlist = useWishlistStore((s) => s.toggleItem)
@@ -37,7 +39,11 @@ export default function ProductCard({ product }) {
   const handleWishlistClick = (e) => {
     e.preventDefault()
     e.stopPropagation()
-    toggleWishlist(product)
+    if (!isSignedIn) {
+      alert('Please log in to add items to your wishlist.')
+      return
+    }
+    toggleWishlist(product, user.id)
   }
 
   return (
@@ -84,26 +90,45 @@ export default function ProductCard({ product }) {
           <Heart size={16} fill={isInWishlist ? '#ef4444' : 'transparent'} strokeWidth={1.5} />
         </button>
 
-        {/* Badges */}
+        {/* Badges or Selection Checkbox */}
         <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-10">
-          {product.is_featured && (
-            <span
-              className="px-2.5 py-0.5 rounded-full text-xs font-bold text-white animate-fade-in"
-              style={{ background: 'var(--morry-accent)' }}
-            >
-              ⭐ Featured
-            </span>
-          )}
-          {product.age_range && (
-            <span
-              className="px-2.5 py-0.5 rounded-full text-xs font-bold"
+          {selectable ? (
+            <button
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                if (onSelect) onSelect(product.id);
+              }}
+              className="w-6 h-6 rounded-md border-2 flex items-center justify-center transition-colors shadow-sm"
               style={{
-                background: 'var(--morry-secondary-container)',
-                color: 'var(--morry-on-secondary-container)',
+                borderColor: selected ? 'var(--morry-primary)' : 'var(--morry-outline)',
+                backgroundColor: selected ? 'var(--morry-primary)' : 'white',
               }}
             >
-              {product.age_range} yrs
-            </span>
+              {selected && <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>}
+            </button>
+          ) : (
+            <>
+              {product.is_featured && (
+                <span
+                  className="px-2.5 py-0.5 rounded-full text-xs font-bold text-white animate-fade-in"
+                  style={{ background: 'var(--morry-accent)' }}
+                >
+                  ⭐ Featured
+                </span>
+              )}
+              {product.age_range && (
+                <span
+                  className="px-2.5 py-0.5 rounded-full text-xs font-bold"
+                  style={{
+                    background: 'var(--morry-secondary-container)',
+                    color: 'var(--morry-on-secondary-container)',
+                  }}
+                >
+                  {product.age_range} yrs
+                </span>
+              )}
+            </>
           )}
         </div>
 

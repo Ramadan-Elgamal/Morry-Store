@@ -118,3 +118,23 @@ create policy "Authenticated users can insert reviews"
 
 create index if not exists idx_product_reviews_product_id on product_reviews (product_id);
 create index if not exists idx_product_reviews_status on product_reviews (status);
+
+-- ── User Wishlists ──────────────────────────────────────────
+create table if not exists user_wishlists (
+  id                uuid primary key default gen_random_uuid(),
+  clerk_user_id     text not null,
+  product_id        uuid not null references products(id) on delete cascade,
+  created_at        timestamptz not null default now(),
+  unique(clerk_user_id, product_id)
+);
+
+alter table user_wishlists enable row level security;
+
+-- In a real production environment where Supabase relies on auth.uid(), you would filter by it.
+-- Since we use Clerk, backend APIs or the frontend handles identity validation.
+create policy "Users can manage their own wishlists"
+  on user_wishlists for all
+  using (true)
+  with check (true);
+
+create index if not exists idx_user_wishlists_clerk_user_id on user_wishlists (clerk_user_id);

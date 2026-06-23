@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { ShoppingBag, ArrowLeft, Minus, Plus, Star, Package, MessageCircle, Heart } from 'lucide-react'
+import { useUser } from '@clerk/clerk-react'
 import { useProduct, useProducts } from '@/hooks/useProducts'
 import { useCartStore } from '@/store/useCartStore'
 import { useWishlistStore } from '@/store/useWishlistStore'
@@ -21,6 +22,7 @@ const CATEGORY_EMOJI = {
 }
 
 export default function ProductDetailPage() {
+  const { user, isSignedIn } = useUser()
   const { slug } = useParams()
   const { product, loading } = useProduct(slug)
   const { allProducts } = useProducts()
@@ -257,7 +259,14 @@ export default function ProductDetailPage() {
               </a>
 
               <button
-                onClick={(e) => { e.preventDefault(); toggleWishlist(product); }}
+                onClick={(e) => { 
+                  e.preventDefault(); 
+                  if (!isSignedIn) {
+                    alert('Please log in to add items to your wishlist.');
+                    return;
+                  }
+                  toggleWishlist(product, user.id); 
+                }}
                 className="flex items-center justify-center gap-2 w-full py-4 rounded-2xl font-bold text-sm transition-all hover:scale-[1.02] active:scale-[0.98] btn-bounce"
                 style={{ 
                   background: 'var(--morry-surface-container)', 
