@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { ShoppingBag, ArrowLeft, Minus, Plus, Star, Package } from 'lucide-react'
-import { useProduct } from '@/hooks/useProducts'
+import { ShoppingBag, ArrowLeft, Minus, Plus, Star, Package, MessageCircle } from 'lucide-react'
+import { useProduct, useProducts } from '@/hooks/useProducts'
 import { useCartStore } from '@/store/useCartStore'
 import { formatPrice, CATEGORY_LABELS } from '@/lib/utils'
+import ProductCard from '@/components/product/ProductCard'
 
 const CATEGORY_GRADIENTS = {
   puzzle: 'from-orange-100 to-amber-200',
@@ -19,6 +20,7 @@ const CATEGORY_EMOJI = {
 export default function ProductDetailPage() {
   const { slug } = useParams()
   const { product, loading } = useProduct(slug)
+  const { allProducts } = useProducts()
   const addItem = useCartStore((s) => s.addItem)
 
   const [quantity, setQuantity] = useState(1)
@@ -64,6 +66,10 @@ export default function ProductDetailPage() {
   }
 
   const hasImages = product.images && product.images.length > 0
+
+  const relatedProducts = allProducts
+    ?.filter((p) => p.category === product.category && p.slug !== product.slug)
+    .slice(0, 4)
 
   return (
     <div className="morry-container py-10">
@@ -208,22 +214,56 @@ export default function ProductDetailPage() {
           </div>
 
           {/* Add to cart */}
-          <button
-            id={`add-to-cart-detail-${product.slug}`}
-            onClick={handleAddToCart}
-            disabled={product.stock_quantity === 0}
-            className={`flex items-center justify-center gap-3 w-full py-4 rounded-2xl text-white font-bold text-base transition-all hover:scale-[1.02] active:scale-[0.98] btn-bounce disabled:opacity-50 disabled:cursor-not-allowed ${added ? 'scale-[0.98]' : ''}`}
-            style={{ background: added ? 'var(--morry-tertiary)' : 'var(--morry-primary)' }}
-          >
-            <ShoppingBag size={20} />
-            {product.stock_quantity === 0
-              ? 'Out of Stock'
-              : added
-              ? '✓ Added to Cart!'
-              : 'Add to Cart'}
-          </button>
+          <div className="flex flex-col gap-3">
+            <button
+              id={`add-to-cart-detail-${product.slug}`}
+              onClick={handleAddToCart}
+              disabled={product.stock_quantity === 0}
+              className={`flex items-center justify-center gap-3 w-full py-4 rounded-2xl text-white font-bold text-base transition-all hover:scale-[1.02] active:scale-[0.98] btn-bounce disabled:opacity-50 disabled:cursor-not-allowed ${added ? 'scale-[0.98]' : ''}`}
+              style={{ background: added ? 'var(--morry-tertiary)' : 'var(--morry-primary)' }}
+            >
+              <ShoppingBag size={20} />
+              {product.stock_quantity === 0
+                ? 'Out of Stock'
+                : added
+                ? '✓ Added to Cart!'
+                : 'Add to Cart'}
+            </button>
+
+            <a
+              href={`https://wa.me/201013577276?text=${encodeURIComponent(`Hi Morry Store! I have a question about this product:\n\n*${product.name}*\nURL: ${window.location.href}`)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-center gap-3 w-full py-4 rounded-2xl font-bold text-base transition-all hover:scale-[1.02] active:scale-[0.98] btn-bounce"
+              style={{ 
+                background: 'var(--morry-surface-container)', 
+                color: '#25D366', 
+                border: '1px solid #25D366'
+              }}
+            >
+              <MessageCircle size={20} />
+              Inquire on WhatsApp
+            </a>
+          </div>
         </div>
       </div>
+
+      {/* Related Products Section */}
+      {relatedProducts && relatedProducts.length > 0 && (
+        <div className="mt-24 mb-10">
+          <h2 
+            className="text-2xl font-extrabold mb-8 text-center"
+            style={{ color: 'var(--morry-on-surface)', fontFamily: 'Plus Jakarta Sans, sans-serif' }}
+          >
+            You May Also Like
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            {relatedProducts.map(p => (
+              <ProductCard key={p.id} product={p} />
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   )
 }
