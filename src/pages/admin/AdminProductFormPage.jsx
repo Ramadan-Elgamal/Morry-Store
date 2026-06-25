@@ -6,11 +6,15 @@ import { ArrowLeft, Save, Loader2, Upload, X } from 'lucide-react'
 
 const emptyForm = {
   name: '',
+  name_ar: '',
   slug: '',
   description: '',
+  description_ar: '',
   price: '',
   category: 'puzzle',
+  category_ar: '',
   age_range: '3-5',
+  age_range_ar: '',
   stock_quantity: '',
   is_featured: false,
   is_active: true,
@@ -39,11 +43,15 @@ export default function AdminProductFormPage() {
           if (data) {
             setForm({
               name: data.name,
+              name_ar: data.name_ar || '',
               slug: data.slug,
               description: data.description || '',
+              description_ar: data.description_ar || '',
               price: data.price,
               category: data.category,
+              category_ar: data.category_ar || '',
               age_range: data.age_range || '3-5',
+              age_range_ar: data.age_range_ar || '',
               stock_quantity: data.stock_quantity,
               is_featured: data.is_featured,
               is_active: data.is_active,
@@ -143,12 +151,21 @@ export default function AdminProductFormPage() {
 
       <form onSubmit={handleSubmit} className="space-y-5">
         {/* Name */}
-        <div>
-          <label className="block text-sm font-semibold mb-1.5" style={{ color: 'var(--morry-on-surface)' }}>Product Name *</label>
-          <input name="name" value={form.name} onChange={handleChange} required
-            className="w-full px-4 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2"
-            style={{ background: 'var(--morry-surface-lowest)', borderColor: 'var(--morry-outline-variant)', color: 'var(--morry-on-surface)' }}
-          />
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-semibold mb-1.5" style={{ color: 'var(--morry-on-surface)' }}>Product Name (EN) *</label>
+            <input name="name" value={form.name} onChange={handleChange} required
+              className="w-full px-4 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2"
+              style={{ background: 'var(--morry-surface-lowest)', borderColor: 'var(--morry-outline-variant)', color: 'var(--morry-on-surface)' }}
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-semibold mb-1.5" style={{ color: 'var(--morry-on-surface)' }}>Product Name (AR)</label>
+            <input name="name_ar" value={form.name_ar} onChange={handleChange} dir="rtl"
+              className="w-full px-4 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2"
+              style={{ background: 'var(--morry-surface-lowest)', borderColor: 'var(--morry-outline-variant)', color: 'var(--morry-on-surface)' }}
+            />
+          </div>
         </div>
 
         {/* Slug */}
@@ -161,12 +178,21 @@ export default function AdminProductFormPage() {
         </div>
 
         {/* Description */}
-        <div>
-          <label className="block text-sm font-semibold mb-1.5" style={{ color: 'var(--morry-on-surface)' }}>Description</label>
-          <textarea name="description" value={form.description} onChange={handleChange} rows={4}
-            className="w-full px-4 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 resize-none"
-            style={{ background: 'var(--morry-surface-lowest)', borderColor: 'var(--morry-outline-variant)', color: 'var(--morry-on-surface)' }}
-          />
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-semibold mb-1.5" style={{ color: 'var(--morry-on-surface)' }}>Description (EN)</label>
+            <textarea name="description" value={form.description} onChange={handleChange} rows={4}
+              className="w-full px-4 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 resize-none"
+              style={{ background: 'var(--morry-surface-lowest)', borderColor: 'var(--morry-outline-variant)', color: 'var(--morry-on-surface)' }}
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-semibold mb-1.5" style={{ color: 'var(--morry-on-surface)' }}>Description (AR)</label>
+            <textarea name="description_ar" value={form.description_ar} onChange={handleChange} rows={4} dir="rtl"
+              className="w-full px-4 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 resize-none"
+              style={{ background: 'var(--morry-surface-lowest)', borderColor: 'var(--morry-outline-variant)', color: 'var(--morry-on-surface)' }}
+            />
+          </div>
         </div>
 
         {/* Price + Stock */}
@@ -187,10 +213,10 @@ export default function AdminProductFormPage() {
           </div>
         </div>
 
-        {/* Category + Age Range */}
+        {/* Category */}
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-semibold mb-1.5" style={{ color: 'var(--morry-on-surface)' }}>Category *</label>
+            <label className="block text-sm font-semibold mb-1.5" style={{ color: 'var(--morry-on-surface)' }}>Category (EN / System) *</label>
             <select name="category" value={form.category} onChange={handleChange}
               className="w-full px-4 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2"
               style={{ background: 'var(--morry-surface-lowest)', borderColor: 'var(--morry-outline-variant)', color: 'var(--morry-on-surface)' }}
@@ -201,13 +227,31 @@ export default function AdminProductFormPage() {
             </select>
           </div>
           <div>
-            <label className="block text-sm font-semibold mb-1.5" style={{ color: 'var(--morry-on-surface)' }}>Age Range</label>
+            <label className="block text-sm font-semibold mb-1.5" style={{ color: 'var(--morry-on-surface)' }}>Category (AR Display)</label>
+            <input name="category_ar" value={form.category_ar} onChange={handleChange} dir="rtl" placeholder="e.g. أحجية"
+              className="w-full px-4 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2"
+              style={{ background: 'var(--morry-surface-lowest)', borderColor: 'var(--morry-outline-variant)', color: 'var(--morry-on-surface)' }}
+            />
+          </div>
+        </div>
+
+        {/* Age Range */}
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-semibold mb-1.5" style={{ color: 'var(--morry-on-surface)' }}>Age Range (EN) *</label>
             <select name="age_range" value={form.age_range} onChange={handleChange}
               className="w-full px-4 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2"
               style={{ background: 'var(--morry-surface-lowest)', borderColor: 'var(--morry-outline-variant)', color: 'var(--morry-on-surface)' }}
             >
               {AGE_RANGES.map((r) => <option key={r} value={r}>{r} years</option>)}
             </select>
+          </div>
+          <div>
+            <label className="block text-sm font-semibold mb-1.5" style={{ color: 'var(--morry-on-surface)' }}>Age Range (AR)</label>
+            <input name="age_range_ar" value={form.age_range_ar} onChange={handleChange} dir="rtl" placeholder="e.g. ٥-٣ سنوات"
+              className="w-full px-4 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2"
+              style={{ background: 'var(--morry-surface-lowest)', borderColor: 'var(--morry-outline-variant)', color: 'var(--morry-on-surface)' }}
+            />
           </div>
         </div>
 

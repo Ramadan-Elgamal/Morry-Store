@@ -10,12 +10,16 @@ create extension if not exists "pgcrypto";
 create table if not exists products (
   id                uuid primary key default gen_random_uuid(),
   name              text not null,
+  name_ar           text,
   slug              text not null unique,
   description       text,
+  description_ar    text,
   price             numeric(10,2) not null,
   images            text[] default '{}',
   category          text not null check (category in ('puzzle', 'blocks', 'memory', 'coloring')),
+  category_ar       text,
   age_range         text,        -- e.g. '3-5', '6-8', '3+'
+  age_range_ar      text,
   stock_quantity    integer not null default 0,
   sales_count       integer not null default 0,
   is_featured       boolean not null default false,

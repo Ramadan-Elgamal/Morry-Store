@@ -3,6 +3,7 @@ import { X, ShoppingBag, Minus, Plus, Trash2, ArrowRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useCartStore } from '@/store/useCartStore'
 import { formatPrice } from '@/lib/utils'
+import { getLocalizedProduct } from '@/hooks/useLocalizedProduct'
 
 export default function CartDrawer({ open, onClose }) {
   const { t } = useTranslation()
@@ -142,7 +143,9 @@ export default function CartDrawer({ open, onClose }) {
   )
 }
 
-function CartItem({ product, quantity, onUpdateQuantity, onRemove }) {
+function CartItem({ product: rawProduct, quantity, onUpdateQuantity, onRemove }) {
+  const { i18n } = useTranslation()
+  const product = getLocalizedProduct(rawProduct, i18n.language)
   const hasImage = product.images && product.images.length > 0
 
   return (
@@ -155,7 +158,7 @@ function CartItem({ product, quantity, onUpdateQuantity, onRemove }) {
         {hasImage ? (
           <img
             src={product.images[0]}
-            alt={product.name}
+            alt={product.localizedName}
             className="w-full h-full object-cover"
           />
         ) : (
@@ -173,7 +176,7 @@ function CartItem({ product, quantity, onUpdateQuantity, onRemove }) {
           className="font-semibold text-sm leading-tight truncate"
           style={{ color: 'var(--morry-on-surface)' }}
         >
-          {product.name}
+          {product.localizedName}
         </p>
         <p
           className="text-sm font-bold mt-0.5"

@@ -6,6 +6,7 @@ import { useUser } from '@clerk/clerk-react'
 import { useCartStore } from '@/store/useCartStore'
 import { useWishlistStore } from '@/store/useWishlistStore'
 import { formatPrice, truncate } from '@/lib/utils'
+import { useLocalizedProduct } from '@/hooks/useLocalizedProduct'
 
 const CATEGORY_GRADIENTS = {
   puzzle: 'from-orange-100 to-amber-200',
@@ -21,8 +22,9 @@ const CATEGORY_EMOJI = {
   coloring: '🎨',
 }
 
-export default function ProductCard({ product, selectable = false, selected = false, onSelect = null }) {
+export default function ProductCard({ product: rawProduct, selectable = false, selected = false, onSelect = null }) {
   const { t } = useTranslation()
+  const product = useLocalizedProduct(rawProduct)
   const { user, isSignedIn } = useUser()
   const [adding, setAdding] = useState(false)
   const addItem = useCartStore((s) => s.addItem)
@@ -119,7 +121,7 @@ export default function ProductCard({ product, selectable = false, selected = fa
                   {t('common.featured', '⭐ Featured')}
                 </span>
               )}
-              {product.age_range && (
+              {product.localizedAgeRange && (
                 <span
                   className="px-2.5 py-0.5 rounded-full text-xs font-bold"
                   style={{
@@ -127,7 +129,7 @@ export default function ProductCard({ product, selectable = false, selected = fa
                     color: 'var(--morry-on-secondary-container)',
                   }}
                 >
-                  {product.age_range} {t('common.yrs', 'yrs')}
+                  {product.localizedAgeRange} {t('common.yrs', 'yrs')}
                 </span>
               )}
             </>
@@ -156,13 +158,13 @@ export default function ProductCard({ product, selectable = false, selected = fa
           className="font-bold text-base leading-snug mb-1"
           style={{ color: 'var(--morry-on-surface)', fontFamily: 'Plus Jakarta Sans, sans-serif' }}
         >
-          {product.name}
+          {product.localizedName}
         </p>
         <p
           className="text-xs leading-relaxed mb-3"
           style={{ color: 'var(--morry-on-surface-variant)' }}
         >
-          {truncate(product.description, 70)}
+          {truncate(product.localizedDescription, 70)}
         </p>
 
         {/* Price row */}

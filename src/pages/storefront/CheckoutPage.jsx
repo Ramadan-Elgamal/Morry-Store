@@ -7,11 +7,12 @@ import { useCartStore } from '@/store/useCartStore'
 import { useOrders } from '@/hooks/useOrders'
 import { useProfile } from '@/hooks/useProfile'
 import { formatPrice } from '@/lib/utils'
+import { getLocalizedProduct } from '@/hooks/useLocalizedProduct'
 
 const VODAFONE_NUMBER = import.meta.env.VITE_STORE_VODAFONE_CASH_NUMBER || '010XXXXXXXX'
 
 export default function CheckoutPage() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const items = useCartStore((s) => s.items)
   const clearCart = useCartStore((s) => s.clearCart)
   const subtotal = items.reduce((sum, i) => sum + i.product.price * i.quantity, 0)
@@ -306,16 +307,18 @@ export default function CheckoutPage() {
               </h2>
 
               <div className="space-y-3 mb-5">
-                {items.map(({ product, quantity }) => (
+                {items.map(({ product: rawProduct, quantity }) => {
+                  const product = getLocalizedProduct(rawProduct, i18n.language)
+                  return (
                   <div key={product.id} className="flex justify-between text-sm">
                     <span style={{ color: 'var(--morry-on-surface-variant)' }}>
-                      {product.name} × {quantity}
+                      {product.localizedName} × {quantity}
                     </span>
                     <span className="font-semibold" style={{ color: 'var(--morry-on-surface)' }}>
                       {formatPrice(product.price * quantity)}
                     </span>
                   </div>
-                ))}
+                )})}
               </div>
 
               <div

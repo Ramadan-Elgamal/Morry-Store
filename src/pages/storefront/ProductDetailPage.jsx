@@ -9,6 +9,7 @@ import { useWishlistStore } from '@/store/useWishlistStore'
 import { useReviews } from '@/hooks/useReviews'
 import { formatPrice, CATEGORY_LABELS } from '@/lib/utils'
 import ProductCard from '@/components/product/ProductCard'
+import { useLocalizedProduct } from '@/hooks/useLocalizedProduct'
 import ProductReviews from '@/components/product/ProductReviews'
 
 const CATEGORY_GRADIENTS = {
@@ -26,7 +27,8 @@ export default function ProductDetailPage() {
   const { t } = useTranslation()
   const { user, isSignedIn } = useUser()
   const { slug } = useParams()
-  const { product, loading } = useProduct(slug)
+  const { product: rawProduct, loading } = useProduct(slug)
+  const product = useLocalizedProduct(rawProduct)
   const { allProducts } = useProducts()
   const addItem = useCartStore((s) => s.addItem)
   const toggleWishlist = useWishlistStore((s) => s.toggleItem)
@@ -90,7 +92,7 @@ export default function ProductDetailPage() {
           <ArrowLeft size={14} className="rtl:rotate-180" /> {t('navbar.shop')}
         </Link>
         <span style={{ color: 'var(--morry-outline)' }}>/</span>
-        <span className="font-semibold" style={{ color: 'var(--morry-on-surface)' }}>{product.name}</span>
+        <span className="font-semibold" style={{ color: 'var(--morry-on-surface)' }}>{product.localizedName}</span>
       </nav>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-16">
@@ -103,7 +105,7 @@ export default function ProductDetailPage() {
             {hasImages ? (
               <img
                 src={product.images[activeImage]}
-                alt={product.name}
+                alt={product.localizedName}
                 className="w-full h-full object-cover transition-opacity duration-300"
               />
             ) : (
@@ -140,14 +142,14 @@ export default function ProductDetailPage() {
               className="px-3 py-1 rounded-full text-xs font-bold"
               style={{ background: 'var(--morry-secondary-container)', color: 'var(--morry-on-secondary-container)' }}
             >
-              {t(`home.category.${product.category}.label`, CATEGORY_LABELS[product.category] || product.category)}
+              {product.localizedCategory}
             </span>
-            {product.age_range && (
+            {product.localizedAgeRange && (
               <span
                 className="px-3 py-1 rounded-full text-xs font-bold"
                 style={{ background: 'var(--morry-surface-container)', color: 'var(--morry-on-surface)' }}
               >
-                {product.age_range} {t('common.years', 'years')}
+                {product.localizedAgeRange} {t('common.years', 'years')}
               </span>
             )}
             {product.is_featured && (
@@ -169,7 +171,7 @@ export default function ProductDetailPage() {
               fontFamily: 'Plus Jakarta Sans, sans-serif',
             }}
           >
-            {product.name}
+            {product.localizedName}
           </h1>
 
           {/* Stars */}
@@ -196,7 +198,7 @@ export default function ProductDetailPage() {
             className="text-base leading-relaxed mb-8"
             style={{ color: 'var(--morry-on-surface-variant)' }}
           >
-            {product.description}
+            {product.localizedDescription}
           </p>
 
           {/* Quantity */}
@@ -246,7 +248,7 @@ export default function ProductDetailPage() {
 
             <div className="grid grid-cols-2 gap-3">
               <a
-                href={`https://wa.me/201013577276?text=${encodeURIComponent(`Hi Morry Store! I have a question about this product:\n\n*${product.name}*\nURL: ${window.location.href}`)}`}
+                href={`https://wa.me/201013577276?text=${encodeURIComponent(`Hi Morry Store! I have a question about this product:\n\n*${product.localizedName}*\nURL: ${window.location.href}`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center justify-center gap-2 w-full py-4 rounded-2xl font-bold text-sm transition-all hover:scale-[1.02] active:scale-[0.98] btn-bounce"

@@ -4,9 +4,10 @@ import Autoplay from 'embla-carousel-autoplay'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Sparkles, Star } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { getLocalizedProduct } from '@/hooks/useLocalizedProduct'
 
 export default function HeroCarousel({ products, loading }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true, align: 'center' }, [
     Autoplay({ delay: 5000, stopOnInteraction: true }),
   ])
@@ -98,7 +99,9 @@ export default function HeroCarousel({ products, loading }) {
         {/* Embla Viewport */}
         <div className="embla overflow-hidden rounded-3xl" ref={emblaRef}>
           <div className="embla__container flex touch-pan-y">
-            {products.map((product) => (
+            {products.map((rawProduct) => {
+              const product = getLocalizedProduct(rawProduct, i18n.language)
+              return (
               <div
                 className="embla__slide flex-[0_0_100%] min-w-0 md:flex-[0_0_80%] lg:flex-[0_0_70%] pl-4 pr-4 py-4"
                 key={product.id}
@@ -124,25 +127,25 @@ export default function HeroCarousel({ products, loading }) {
                          {t('home.topSeller', 'Top Seller')}
                        </span>
                        <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[var(--morry-surface-variant)] text-[var(--morry-on-surface-variant)]">
-                         {t(`home.category.${product.category}.label`, product.category)}
+                         {product.localizedCategory}
                        </span>
                     </div>
 
                     <h2 className="text-3xl md:text-4xl font-bold mb-4 text-[var(--morry-on-surface)]" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-                      {product.name}
+                      {product.localizedName}
                     </h2>
                     
                     <p className="text-[var(--morry-on-surface-variant)] text-base mb-6 line-clamp-3">
-                      {product.description || t('home.heroProductDesc', 'A wonderful educational toy designed to spark creativity and imagination in young minds.')}
+                      {product.localizedDescription || t('home.heroProductDesc', 'A wonderful educational toy designed to spark creativity and imagination in young minds.')}
                     </p>
 
                     <div className="flex items-center gap-6 mb-8">
                       <div className="text-3xl font-extrabold text-[var(--morry-primary)]">
                         {t('common.egp', 'EGP')} {product.price}
                       </div>
-                      {product.age_range && (
+                      {product.localizedAgeRange && (
                         <div className="text-sm font-semibold text-[var(--morry-on-surface-variant)] flex items-center gap-1">
-                          <Sparkles size={16} /> {t('common.ages', 'Ages')} {product.age_range}
+                          <Sparkles size={16} /> {t('common.ages', 'Ages')} {product.localizedAgeRange}
                         </div>
                       )}
                     </div>
@@ -159,7 +162,7 @@ export default function HeroCarousel({ products, loading }) {
                   </div>
                 </div>
               </div>
-            ))}
+            )})}
           </div>
         </div>
         
