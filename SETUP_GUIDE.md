@@ -1,6 +1,6 @@
 # Morry Store — Developer Setup Guide
 
-This guide explains how to obtain every environment variable required to run Morry Store locally and deploy it to Netlify.
+This guide explains how to obtain every environment variable required to run Morry Store locally and deploy it to Vercel.
 
 ---
 
@@ -127,13 +127,14 @@ The app will be available at [http://localhost:5173](http://localhost:5173).
 
 ---
 
-## Netlify Deployment
+## Vercel Deployment
 
-When deploying to Netlify, you must add all environment variables in the Netlify dashboard:
+When deploying to Vercel, you must add all environment variables in your Vercel project settings:
 
-1. Go to your Netlify site → **Site Settings → Environment Variables**.
-2. Click **"Add a variable"** for each key in `.env.local`.
-3. Make sure to use `VITE_` prefixed keys (Netlify will pass them to the Vite build).
+1. Go to your Vercel project dashboard → **Settings → Environment Variables**.
+2. Add each key and value from your `.env.local` file (make sure to select all environments: Production, Preview, Development).
+3. Make sure to use `VITE_` prefixed keys so Vite embeds them during `npm run build`.
+4. **SPA Routing**: The `vercel.json` file in the root directory automatically configures rewrite rules (`/(.*)` → `/index.html`), ensuring page refreshes and deep links work without 404 errors.
 
 ---
 
