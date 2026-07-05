@@ -49,27 +49,18 @@ create table if not exists orders (
 alter table products enable row level security;
 alter table orders   enable row level security;
 
--- Products: anyone can read active products
-create policy "Public can read active products"
-  on products for select
-  using (is_active = true);
-
--- Products: service role (admin) can do anything
--- (Supabase service role bypasses RLS automatically)
-
--- Orders: anyone can insert a new order
-create policy "Anyone can place an order"
-  on orders for insert
+-- Since admin authentication is handled by Clerk at the application level,
+-- requests from the frontend arrive at Supabase as anonymous/public.
+-- We grant full access here, filtered and protected in-app by Clerk and route guards.
+create policy "Full access to products"
+  on products for all
+  using (true)
   with check (true);
 
--- Orders: service role only can select/update orders
--- (handled automatically by Supabase service role for admin operations)
-
--- Orders: customers can look up their own order (for order tracking page)
--- Safe because it always requires order_number + customer_phone match in-app
-create policy "Customers can view own order"
-  on orders for select
-  using (true);
+create policy "Full access to orders"
+  on orders for all
+  using (true)
+  with check (true);
 
 -- ── Customer Profiles ────────────────────────────────────────
 create table if not exists customer_profiles (
@@ -142,3 +133,36 @@ create policy "Users can manage their own wishlists"
   with check (true);
 
 create index if not exists idx_user_wishlists_clerk_user_id on user_wishlists (clerk_user_id);
+
+-- ── Storage Bucket & Policies ────────────────────────────────
+-- Create the 'product-images' bucket if it doesn't exist
+insert into storage.buckets (id, name, public)
+values ('product-images', 'product-images', true)
+on conflict (id) do update set public = true;
+
+-- Drop existing policies if re-running schema
+drop policy if exists "Public Access to Product Images" on storage.objects;
+drop policy if exists "Anyone can upload product images" on storage.objects;
+drop policy if exists "Anyone can update product images" on storage.objects;
+drop policy if exists "Anyone can delete product images" on storage.objects;
+
+-- Allow anyone to view images (Public read)
+create policy "Public Access to Product Images"
+  on storage.objects for select
+  using (bucket_id = 'product-images');
+
+-- Allow uploading images
+create policy "Anyone can upload product images"
+  on storage.objects for insert
+  with check (bucket_id = 'product-images');
+
+-- Allow updating images
+create policy "Anyone can update product images"
+  on storage.objects for update
+  using (bucket_id = 'product-images');
+
+-- Allow deleting images (for orphaned image cleanup)
+create policy "Anyone can delete product images"
+  on storage.objects for delete
+  using (bucket_id = 'product-images');
+

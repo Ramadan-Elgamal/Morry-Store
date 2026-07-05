@@ -27,6 +27,20 @@ export default function AdminProductsPage() {
 
   async function deleteProduct(id) {
     if (!window.confirm('Are you sure you want to delete this product?')) return
+    const productToDelete = products.find((p) => p.id === id)
+    if (productToDelete?.images?.length) {
+      try {
+        const fileNames = productToDelete.images
+          .filter((url) => url && url.includes('/product-images/'))
+          .map((url) => decodeURIComponent(url.split('/product-images/')[1]?.split('?')[0] || ''))
+          .filter(Boolean)
+        if (fileNames.length > 0) {
+          await supabase.storage.from('product-images').remove(fileNames)
+        }
+      } catch (err) {
+        console.warn('Failed to clean up product images from storage:', err)
+      }
+    }
     await supabase.from('products').delete().eq('id', id)
     setProducts((prev) => prev.filter((p) => p.id !== id))
   }

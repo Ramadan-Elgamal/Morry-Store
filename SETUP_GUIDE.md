@@ -60,13 +60,16 @@ After creating the project:
 3. Copy the contents of `supabase/schema.sql` and paste it in, then click **Run**.
 4. Repeat for `supabase/seed.sql` to add sample products.
 
-### Setting Up Storage
+### Setting Up Storage (Automated via SQL)
 
-1. Go to **Storage** in the left sidebar.
-2. Click **"New Bucket"**.
-3. Name it `product-images`.
-4. Enable **"Public bucket"** so product images are accessible without auth.
-5. Click **Create**.
+You can automatically create the storage bucket and configure its access policies using SQL:
+
+1. In your Supabase project, go to **SQL Editor**.
+2. Click **"New Query"**.
+3. Copy the contents of `supabase/storage_setup.sql` and paste it in, then click **Run**.
+   *(Note: This is also included automatically at the end of `schema.sql` if you are setting up a fresh database).*
+
+> **Why is this required?** By default, Supabase Storage requires both a bucket and Row Level Security (RLS) policies on `storage.objects`. Running `storage_setup.sql` ensures that image uploading, viewing, and deletion work without "bucket not found" or RLS permission errors.
 
 ---
 

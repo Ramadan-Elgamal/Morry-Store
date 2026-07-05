@@ -79,7 +79,14 @@ export default function AdminProductFormPage() {
     try {
       const urls = await Promise.all(
         files.map(async (file) => {
-          const fileName = `${Date.now()}-${file.name.replace(/\s/g, '-')}`
+          const ext = file.name.split('.').pop() || 'png'
+          const cleanBaseName = file.name
+            .substring(0, file.name.lastIndexOf('.'))
+            .replace(/[^a-zA-Z0-9_-]/g, '')
+            .slice(0, 30) || 'image'
+          const randomStr = Math.random().toString(36).substring(2, 8)
+          const fileName = `${Date.now()}-${cleanBaseName}-${randomStr}.${ext}`
+
           const { error } = await supabase.storage
             .from('product-images')
             .upload(fileName, file)
@@ -90,9 +97,28 @@ export default function AdminProductFormPage() {
       )
       setImages((prev) => [...prev, ...urls])
     } catch (err) {
-      setError('Image upload failed: ' + err.message)
+      const errMsg = err.message || 'Unknown error'
+      if (errMsg.toLowerCase().includes('bucket not found') || errMsg.toLowerCase().includes('resource was not found')) {
+        setError('Image upload failed: Bucket "product-images" not found. Please run supabase/storage_setup.sql in your Supabase SQL Editor.')
+      } else {
+        setError('Image upload failed: ' + errMsg)
+      }
     } finally {
       setUploading(false)
+    }
+  }
+
+  async function handleRemoveImage(indexToRemove, urlToRemove) {
+    setImages((prev) => prev.filter((_, idx) => idx !== indexToRemove))
+    try {
+      if (urlToRemove && urlToRemove.includes('/product-images/')) {
+        const fileName = decodeURIComponent(urlToRemove.split('/product-images/')[1]?.split('?')[0] || '')
+        if (fileName) {
+          await supabase.storage.from('product-images').remove([fileName])
+        }
+      }
+    } catch (err) {
+      console.warn('Failed to delete orphaned image from storage:', err)
     }
   }
 
@@ -287,7 +313,7 @@ export default function AdminProductFormPage() {
                   <img src={url} alt={`Product ${i + 1}`} className="w-full h-full object-cover" />
                   <button
                     type="button"
-                    onClick={() => setImages((prev) => prev.filter((_, idx) => idx !== i))}
+                    onClick={() => handleRemoveImage(i, url)}
                     className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/60 text-white flex items-center justify-center"
                   >
                     <X size={10} />
