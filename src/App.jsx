@@ -19,6 +19,7 @@ import AboutPage from '@/pages/storefront/AboutPage'
 import ShippingPage from '@/pages/storefront/ShippingPage'
 import ReturnsPage from '@/pages/storefront/ReturnsPage'
 import WishlistPage from '@/pages/storefront/WishlistPage'
+import NotFoundPage from '@/pages/storefront/NotFoundPage'
 
 // Admin pages
 import AdminDashboardPage from '@/pages/admin/AdminDashboardPage'
@@ -60,6 +61,9 @@ export default function App() {
             <Route path="shipping" element={<ShippingPage />} />
             <Route path="returns" element={<ReturnsPage />} />
             <Route path="wishlist" element={<WishlistPage />} />
+            
+            {/* ── Storefront 404 Fallback ──────────────────── */}
+            <Route path="*" element={<NotFoundPage />} />
           </Route>
 
           {/* ── Admin ──────────────────────────────────────── */}
@@ -79,9 +83,6 @@ export default function App() {
             <Route path="orders" element={<AdminOrdersPage />} />
             <Route path="orders/:id" element={<AdminOrderDetailPage />} />
           </Route>
-
-          {/* ── Fallback ───────────────────────────────────── */}
-          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
     </ClerkProvider>

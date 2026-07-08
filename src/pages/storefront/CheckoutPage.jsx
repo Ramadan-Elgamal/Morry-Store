@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowLeft, Loader2, CreditCard, Truck, CheckCircle2, User } from 'lucide-react'
+import { ArrowLeft, Loader2, CreditCard, Truck, CheckCircle2, User, Banknote, Smartphone, AlertCircle, Copy, Check, ChevronDown, ChevronUp } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useUser } from '@clerk/clerk-react'
 import { useCartStore } from '@/store/useCartStore'
@@ -8,6 +8,9 @@ import { useOrders } from '@/hooks/useOrders'
 import { useProfile } from '@/hooks/useProfile'
 import { formatPrice } from '@/lib/utils'
 import { getLocalizedProduct } from '@/hooks/useLocalizedProduct'
+import { Input } from '@/components/ui/input'
+import { Button } from '@/components/ui/button'
+import { Textarea } from '@/components/ui/textarea'
 
 const VODAFONE_NUMBER = import.meta.env.VITE_STORE_VODAFONE_CASH_NUMBER || '010XXXXXXXX'
 
@@ -31,6 +34,8 @@ export default function CheckoutPage() {
   const [autoFilled, setAutoFilled] = useState(false)
   const [errors, setErrors] = useState({})
   const [submitError, setSubmitError] = useState(null)
+  const [copied, setCopied] = useState(false)
+  const [mobileSummaryOpen, setMobileSummaryOpen] = useState(false)
 
   // Auto-fill form from saved profile
   useEffect(() => {
@@ -52,9 +57,11 @@ export default function CheckoutPage() {
   if (items.length === 0) {
     return (
       <div className="morry-container py-24 text-center">
-        <p className="mb-4" style={{ color: 'var(--morry-on-surface-variant)' }}>{t('cart.empty', 'Your cart is empty.')}</p>
-        <Link to="/shop" className="text-sm font-semibold" style={{ color: 'var(--morry-primary)' }}>
-          {t('cart.backToShop', 'Go back to shop')}
+        <p className="mb-4 text-base" style={{ color: 'var(--morry-on-surface-variant)' }}>{t('cart.empty', 'Your cart is currently empty.')}</p>
+        <Link to="/shop">
+          <Button variant="default" size="lg" className="font-semibold">
+            {t('cart.backToShop', 'Explore Our Collection')}
+          </Button>
         </Link>
       </div>
     )
@@ -65,10 +72,10 @@ export default function CheckoutPage() {
     if (!form.customerName.trim()) e.customerName = t('validation.nameRequired', 'Full name is required')
     if (!form.customerPhone.trim()) e.customerPhone = t('validation.phoneRequired', 'Phone number is required')
     else if (!/^01[0-9]{9}$/.test(form.customerPhone.trim()))
-      e.customerPhone = t('validation.phoneInvalid', 'Enter a valid Egyptian phone number (e.g. 01012345678)')
+      e.customerPhone = t('validation.phoneInvalid', 'Enter a valid 11-digit Egyptian mobile number (e.g. 01012345678)')
     if (!form.shippingAddress.trim()) e.shippingAddress = t('validation.addressRequired', 'Shipping address is required')
     if (form.paymentMethod === 'vodafone_cash' && !form.vodafoneRef.trim())
-      e.vodafoneRef = t('validation.refRequired', 'Please enter your Vodafone Cash transaction reference')
+      e.vodafoneRef = t('validation.refRequired', 'Please enter your Vodafone Cash transaction reference number')
     return e
   }
 
@@ -76,16 +83,31 @@ export default function CheckoutPage() {
     const { name, value } = e.target
     setForm((f) => ({ ...f, [name]: value }))
     setErrors((er) => ({ ...er, [name]: undefined }))
+    if (submitError) setSubmitError(null)
+  }
+
+  function handleKeyDown(e) {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+      e.preventDefault()
+      handleSubmit(e)
+    }
+  }
+
+  const copyNumber = () => {
+    navigator.clipboard.writeText(VODAFONE_NUMBER)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
   }
 
   async function handleSubmit(e) {
-    e.preventDefault()
+    if (e && e.preventDefault) e.preventDefault()
     const errs = validate()
     if (Object.keys(errs).length) {
       setErrors(errs)
       return
     }
 
+    setSubmitError(null)
     const orderItems = items.map((i) => ({
       product_id: i.product.id,
       name: i.product.name,
@@ -105,7 +127,7 @@ export default function CheckoutPage() {
     })
 
     if (error) {
-      setSubmitError(t('validation.generalError', 'Something went wrong. Please try again.'))
+      setSubmitError(error?.message || t('validation.generalError', 'We couldn’t process your order. Please verify your payment details and internet connection, then try again.'))
       return
     }
 
@@ -117,10 +139,10 @@ export default function CheckoutPage() {
     <div className="morry-container py-10">
       <Link
         to="/cart"
-        className="flex items-center gap-2 text-sm font-semibold mb-8 hover:text-[var(--morry-primary)] transition-colors"
+        className="inline-flex items-center gap-2 text-sm font-semibold mb-8 hover:text-[var(--morry-primary)] transition-colors"
         style={{ color: 'var(--morry-on-surface-variant)' }}
       >
-        <ArrowLeft size={14} className="rtl:rotate-180" /> {t('checkout.backToCart', 'Back to Cart')}
+        <ArrowLeft size={16} className="rtl:rotate-180" /> {t('checkout.backToCart', 'Back to Cart')}
       </Link>
 
       <h1
@@ -130,24 +152,56 @@ export default function CheckoutPage() {
         {t('checkout.title', 'Checkout')}
       </h1>
 
-      {submitError && (
+      {/* ── Mobile Order Summary Accordion (< lg) ──────────────── */}
+      <div className="lg:hidden mb-6">
         <div
-          className="mb-6 px-4 py-3 rounded-xl text-sm font-semibold"
-          style={{ background: 'var(--morry-error-container)', color: 'var(--morry-on-error-container)' }}
+          className="rounded-2xl border overflow-hidden transition-all shadow-sm"
+          style={{ background: 'var(--morry-surface-lowest, #ffffff)', borderColor: 'var(--morry-outline-variant)' }}
         >
-          {submitError}
+          <button
+            type="button"
+            onClick={() => setMobileSummaryOpen(!mobileSummaryOpen)}
+            className="w-full flex items-center justify-between p-4 text-left font-bold text-sm"
+            style={{ color: 'var(--morry-on-surface)' }}
+          >
+            <span className="flex items-center gap-2">
+              <Truck size={16} style={{ color: 'var(--morry-secondary)' }} />
+              {t('checkout.mobileSummaryTitle', 'Order Summary')} ({items.reduce((s, i) => s + i.quantity, 0)} {t('cart.items', 'items')})
+            </span>
+            <span className="flex items-center gap-1.5 font-extrabold" style={{ color: 'var(--morry-primary)' }}>
+              {formatPrice(subtotal)}
+              {mobileSummaryOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+            </span>
+          </button>
+          {mobileSummaryOpen && (
+            <div className="p-4 border-t space-y-3 text-sm animate-fade-in" style={{ borderColor: 'var(--morry-outline-variant)', background: 'var(--morry-surface-container)' }}>
+              {items.map(({ product: rawProduct, quantity }) => {
+                const product = getLocalizedProduct(rawProduct, i18n.language)
+                return (
+                  <div key={product.id} className="flex justify-between">
+                    <span style={{ color: 'var(--morry-on-surface-variant)' }}>
+                      {product.localizedName} × {quantity}
+                    </span>
+                    <span className="font-semibold" style={{ color: 'var(--morry-on-surface)' }}>
+                      {formatPrice(product.price * quantity)}
+                    </span>
+                  </div>
+                )
+              })}
+            </div>
+          )}
         </div>
-      )}
+      </div>
 
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit} onKeyDown={handleKeyDown}>
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
           {/* ── Left: Form ─────────────────────────────────── */}
           <div className="lg:col-span-3 space-y-6">
 
             {/* Delivery Info */}
             <section
-              className="rounded-3xl p-6"
-              style={{ background: 'var(--morry-surface-lowest)', boxShadow: 'var(--morry-shadow-sm)' }}
+              className="rounded-3xl p-6 border"
+              style={{ background: 'var(--morry-surface-lowest, #ffffff)', borderColor: 'var(--morry-outline-variant)', boxShadow: 'var(--morry-shadow-sm)' }}
             >
               <div className="flex items-center justify-between mb-5 flex-wrap gap-2">
                 <h2
@@ -190,39 +244,25 @@ export default function CheckoutPage() {
                   error={errors.customerPhone}
                   hint={t('checkout.phoneHint', 'Egyptian mobile number starting with 010, 011, 012, or 015')}
                 />
-                <div>
-                  <label
-                    htmlFor="shippingAddress"
-                    className="block text-sm font-semibold mb-1.5"
-                    style={{ color: 'var(--morry-on-surface)' }}
-                  >
-                    {t('checkout.address', 'Shipping Address *')}
-                  </label>
-                  <textarea
-                    id="shippingAddress"
-                    name="shippingAddress"
-                    rows={3}
-                    placeholder={t('checkout.addressPlaceholder', 'Street address, building, apartment, city, governorate')}
-                    value={form.shippingAddress}
-                    onChange={handleChange}
-                    className="w-full px-4 py-3 rounded-xl border text-sm resize-none focus:outline-none focus:ring-2"
-                    style={{
-                      background: 'var(--morry-surface-lowest)',
-                      borderColor: errors.shippingAddress ? 'var(--morry-error)' : 'var(--morry-outline-variant)',
-                      color: 'var(--morry-on-surface)',
-                    }}
-                  />
-                  {errors.shippingAddress && (
-                    <p className="text-xs mt-1" style={{ color: 'var(--morry-error)' }}>{errors.shippingAddress}</p>
-                  )}
-                </div>
+                <Field
+                  label={t('checkout.address', 'Shipping Address *')}
+                  id="shippingAddress"
+                  name="shippingAddress"
+                  isTextarea={true}
+                  rows={3}
+                  placeholder={t('checkout.addressPlaceholder', 'Building number, street address, apartment, neighborhood, and city/governorate')}
+                  value={form.shippingAddress}
+                  onChange={handleChange}
+                  error={errors.shippingAddress}
+                  hint={t('checkout.addressHint', 'Provide specific landmarks to ensure fast courier delivery')}
+                />
               </div>
             </section>
 
             {/* Payment Method */}
             <section
-              className="rounded-3xl p-6"
-              style={{ background: 'var(--morry-surface-lowest)', boxShadow: 'var(--morry-shadow-sm)' }}
+              className="rounded-3xl p-6 border"
+              style={{ background: 'var(--morry-surface-lowest, #ffffff)', borderColor: 'var(--morry-outline-variant)', boxShadow: 'var(--morry-shadow-sm)' }}
             >
               <h2
                 className="font-bold text-base mb-5 flex items-center gap-2"
@@ -239,9 +279,16 @@ export default function CheckoutPage() {
                   value="cod"
                   selected={form.paymentMethod === 'cod'}
                   onClick={() => setForm((f) => ({ ...f, paymentMethod: 'cod' }))}
-                  icon="💵"
+                  icon={
+                    <div
+                      className="w-10 h-10 rounded-xl flex items-center justify-center shadow-sm"
+                      style={{ background: 'var(--morry-secondary-container)', color: 'var(--morry-on-secondary-container)' }}
+                    >
+                      <Banknote size={20} />
+                    </div>
+                  }
                   label={t('checkout.cod', 'Cash on Delivery')}
-                  desc={t('checkout.codDesc', 'Pay when your order arrives')}
+                  desc={t('checkout.codDesc', 'Pay courier in cash when order arrives')}
                 />
                 {/* Vodafone Cash tile */}
                 <PaymentTile
@@ -251,31 +298,49 @@ export default function CheckoutPage() {
                   onClick={() => setForm((f) => ({ ...f, paymentMethod: 'vodafone_cash' }))}
                   icon={<VodafoneIcon />}
                   label={t('checkout.vc', 'Vodafone Cash')}
-                  desc={t('checkout.vcDesc', 'Send payment before delivery')}
+                  desc={t('checkout.vcDesc', 'Instant wallet transfer before dispatch')}
                 />
               </div>
 
               {/* Vodafone Cash instructions */}
               {form.paymentMethod === 'vodafone_cash' && (
                 <div
-                  className="mt-5 p-4 rounded-2xl space-y-3 animate-fade-in"
-                  style={{ background: 'var(--morry-surface-container)' }}
+                  className="mt-5 p-5 rounded-2xl space-y-4 animate-fade-in border"
+                  style={{ background: 'var(--morry-surface-container)', borderColor: 'var(--morry-outline-variant)' }}
                 >
-                  <p className="text-sm font-semibold" style={{ color: 'var(--morry-on-surface)' }}>
-                    {t('checkout.howToPay', '📱 How to pay with Vodafone Cash:')}
-                  </p>
-                  <ol className="text-sm space-y-1.5" style={{ color: 'var(--morry-on-surface-variant)' }}>
-                    <li>{t('checkout.step1', '1. Open your Vodafone Cash app or dial')} <strong>*9#</strong></li>
+                  <div className="flex items-center justify-between">
+                    <p className="text-sm font-semibold flex items-center gap-1.5" style={{ color: 'var(--morry-on-surface)' }}>
+                      <Smartphone size={16} style={{ color: 'var(--morry-primary)' }} />
+                      <span>{t('checkout.howToPay', 'Vodafone Cash Payment Guide:')}</span>
+                    </p>
+                  </div>
+
+                  <ol className="text-sm space-y-2.5" style={{ color: 'var(--morry-on-surface-variant)' }}>
+                    <li>{t('checkout.step1', '1. Open your Vodafone Cash app or dial')} <strong className="font-mono text-xs px-1.5 py-0.5 rounded bg-black/5">*9#</strong></li>
                     <li>
-                      {t('checkout.step2', '2. Send')} <strong style={{ color: 'var(--morry-primary)' }}>{formatPrice(subtotal)}</strong> {t('checkout.to', 'to:')}{' '}
-                      <strong
-                        className="font-mono text-base"
-                        style={{ color: 'var(--morry-secondary)' }}
-                      >
-                        {VODAFONE_NUMBER}
-                      </strong>
+                      <div className="flex items-center justify-between flex-wrap gap-2 mt-1 p-3 rounded-xl border" style={{ background: 'var(--morry-surface-lowest, #ffffff)', borderColor: 'var(--morry-outline-variant)' }}>
+                        <div>
+                          <span className="text-xs block" style={{ color: 'var(--morry-on-surface-variant)' }}>{t('checkout.sendToNumber', 'Transfer exact amount to:')}</span>
+                          <p className="font-mono font-bold text-base select-all tracking-wider" style={{ color: 'var(--morry-secondary)' }}>
+                            {VODAFONE_NUMBER}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={copyNumber}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all active:scale-95 border"
+                          style={{
+                            background: copied ? 'var(--morry-primary)' : 'var(--morry-secondary-container)',
+                            color: copied ? 'var(--morry-on-primary)' : 'var(--morry-on-secondary-container)',
+                            borderColor: 'transparent',
+                          }}
+                        >
+                          {copied ? <Check size={13} /> : <Copy size={13} />}
+                          <span>{copied ? t('checkout.copied', 'Copied!') : t('checkout.copy', 'Copy Number')}</span>
+                        </button>
+                      </div>
                     </li>
-                    <li>{t('checkout.step3', '3. Enter the transaction reference number below')}</li>
+                    <li>{t('checkout.step3', '3. After sending')} <strong style={{ color: 'var(--morry-primary)' }}>{formatPrice(subtotal)}</strong>, {t('checkout.step3b', 'enter your transaction reference below:')}</li>
                   </ol>
 
                   <Field
@@ -283,10 +348,11 @@ export default function CheckoutPage() {
                     id="vodafoneRef"
                     name="vodafoneRef"
                     type="text"
-                    placeholder={t('checkout.refPlaceholder', 'e.g. 123456789')}
+                    placeholder={t('checkout.refPlaceholder', 'e.g. 8-digit or 11-digit SMS confirmation code')}
                     value={form.vodafoneRef}
                     onChange={handleChange}
                     error={errors.vodafoneRef}
+                    hint={t('checkout.refHint', 'We verify this code to dispatch your order immediately')}
                   />
                 </div>
               )}
@@ -296,8 +362,8 @@ export default function CheckoutPage() {
           {/* ── Right: Summary ─────────────────────────────── */}
           <div className="lg:col-span-2">
             <div
-              className="rounded-3xl p-6 sticky top-20"
-              style={{ background: 'var(--morry-surface-lowest)', boxShadow: 'var(--morry-shadow-md)' }}
+              className="rounded-3xl p-6 sticky top-20 border"
+              style={{ background: 'var(--morry-surface-lowest, #ffffff)', borderColor: 'var(--morry-outline-variant)', boxShadow: 'var(--morry-shadow-md)' }}
             >
               <h2
                 className="font-bold text-base mb-5"
@@ -306,19 +372,20 @@ export default function CheckoutPage() {
                 {t('checkout.orderSummary', 'Order Summary')}
               </h2>
 
-              <div className="space-y-3 mb-5">
+              <div className="space-y-3.5 mb-5 max-h-[300px] overflow-y-auto pr-1">
                 {items.map(({ product: rawProduct, quantity }) => {
                   const product = getLocalizedProduct(rawProduct, i18n.language)
                   return (
-                  <div key={product.id} className="flex justify-between text-sm">
-                    <span style={{ color: 'var(--morry-on-surface-variant)' }}>
-                      {product.localizedName} × {quantity}
-                    </span>
-                    <span className="font-semibold" style={{ color: 'var(--morry-on-surface)' }}>
-                      {formatPrice(product.price * quantity)}
-                    </span>
-                  </div>
-                )})}
+                    <div key={product.id} className="flex justify-between text-sm items-start gap-3">
+                      <span className="leading-snug" style={{ color: 'var(--morry-on-surface-variant)' }}>
+                        {product.localizedName} <span className="text-xs font-semibold px-1.5 py-0.5 rounded ml-1" style={{ background: 'var(--morry-surface-container)' }}>×{quantity}</span>
+                      </span>
+                      <span className="font-semibold whitespace-nowrap" style={{ color: 'var(--morry-on-surface)' }}>
+                        {formatPrice(product.price * quantity)}
+                      </span>
+                    </div>
+                  )
+                })}
               </div>
 
               <div
@@ -331,12 +398,26 @@ export default function CheckoutPage() {
                 </span>
               </div>
 
-              <button
+              {/* Relocated prominent submit error above Place Order button */}
+              {submitError && (
+                <div
+                  className="mb-4 p-3.5 rounded-xl text-xs font-semibold flex items-start gap-2.5 animate-fade-in border"
+                  style={{ background: 'var(--morry-error)' + '18', borderColor: 'var(--morry-error)', color: 'var(--morry-error)' }}
+                >
+                  <AlertCircle size={16} className="shrink-0 mt-0.5" />
+                  <div className="space-y-1">
+                    <p className="font-bold">{t('validation.errorTitle', 'Unable to place order')}</p>
+                    <p className="font-normal leading-relaxed" style={{ color: 'var(--morry-on-surface)' }}>{submitError}</p>
+                  </div>
+                </div>
+              )}
+
+              <Button
                 id="place-order-btn"
                 type="submit"
                 disabled={loading}
-                className="flex items-center justify-center gap-2 w-full py-4 rounded-2xl text-white font-bold text-base transition-all hover:scale-[1.02] active:scale-[0.98] disabled:opacity-60 btn-bounce"
-                style={{ background: 'var(--morry-primary)' }}
+                size="lg"
+                className="w-full h-12 rounded-2xl font-bold text-base btn-bounce shadow-sm transition-all hover:scale-[1.01] active:scale-[0.99]"
               >
                 {loading ? (
                   <>
@@ -347,10 +428,10 @@ export default function CheckoutPage() {
                     <CheckCircle2 size={18} /> {t('checkout.placeOrder', 'Place Order')}
                   </>
                 )}
-              </button>
+              </Button>
 
-              <p className="text-xs text-center mt-3" style={{ color: 'var(--morry-on-surface-variant)' }}>
-                {t('checkout.terms', 'By placing your order you agree to our terms of service.')}
+              <p className="text-xs text-center mt-3.5 leading-relaxed" style={{ color: 'var(--morry-on-surface-variant)' }}>
+                {t('checkout.terms', 'By placing your order you agree to our terms of service and delivery guarantees.')}
               </p>
             </div>
           </div>
@@ -360,31 +441,55 @@ export default function CheckoutPage() {
   )
 }
 
-function Field({ label, id, name, type, placeholder, value, onChange, error, hint }) {
+function Field({ label, id, name, type, placeholder, value, onChange, onKeyDown, error, hint, isTextarea = false, rows = 3 }) {
   return (
-    <div>
-      <label htmlFor={id} className="block text-sm font-semibold mb-1.5" style={{ color: 'var(--morry-on-surface)' }}>
+    <div className="space-y-1.5">
+      <label htmlFor={id} className="block text-sm font-semibold" style={{ color: 'var(--morry-on-surface)' }}>
         {label}
       </label>
-      <input
-        id={id}
-        name={name}
-        type={type}
-        placeholder={placeholder}
-        value={value}
-        onChange={onChange}
-        className="w-full px-4 py-3 rounded-xl border text-sm focus:outline-none focus:ring-2"
-        style={{
-          background: 'var(--morry-surface-lowest)',
-          borderColor: error ? 'var(--morry-error)' : 'var(--morry-outline-variant)',
-          color: 'var(--morry-on-surface)',
-        }}
-      />
+      {isTextarea ? (
+        <Textarea
+          id={id}
+          name={name}
+          rows={rows}
+          placeholder={placeholder}
+          value={value}
+          onChange={onChange}
+          onKeyDown={onKeyDown}
+          aria-invalid={!!error}
+          className="w-full px-4 py-3 rounded-xl border text-sm resize-none transition-all"
+          style={{
+            background: 'var(--morry-surface-lowest, #ffffff)',
+            borderColor: error ? 'var(--morry-error)' : 'var(--morry-outline-variant)',
+            color: 'var(--morry-on-surface)',
+          }}
+        />
+      ) : (
+        <Input
+          id={id}
+          name={name}
+          type={type}
+          placeholder={placeholder}
+          value={value}
+          onChange={onChange}
+          onKeyDown={onKeyDown}
+          aria-invalid={!!error}
+          className="h-11 w-full px-4 py-2.5 rounded-xl border text-sm transition-all"
+          style={{
+            background: 'var(--morry-surface-lowest, #ffffff)',
+            borderColor: error ? 'var(--morry-error)' : 'var(--morry-outline-variant)',
+            color: 'var(--morry-on-surface)',
+          }}
+        />
+      )}
       {hint && !error && (
-        <p className="text-xs mt-1" style={{ color: 'var(--morry-on-surface-variant)' }}>{hint}</p>
+        <p className="text-xs" style={{ color: 'var(--morry-on-surface-variant)' }}>{hint}</p>
       )}
       {error && (
-        <p className="text-xs mt-1" style={{ color: 'var(--morry-error)' }}>{error}</p>
+        <p className="text-xs font-medium flex items-center gap-1.5 animate-fade-in" style={{ color: 'var(--morry-error)' }}>
+          <AlertCircle size={13} className="shrink-0" />
+          <span>{error}</span>
+        </p>
       )}
     </div>
   )
@@ -396,19 +501,23 @@ function PaymentTile({ id, value, selected, onClick, icon, label, desc }) {
       id={id}
       type="button"
       onClick={onClick}
-      className="w-full flex flex-col items-center gap-2 p-5 rounded-2xl border-2 text-center transition-all hover:scale-[1.02]"
+      className="w-full flex flex-col items-center justify-center gap-2.5 p-5 rounded-2xl border-2 text-center transition-all duration-200 hover:scale-[1.01] active:scale-[0.99] outline-none focus-visible:ring-3 focus-visible:ring-ring/50 min-h-[125px]"
       style={{
         borderColor: selected ? 'var(--morry-primary)' : 'var(--morry-outline-variant)',
-        background: selected ? 'var(--morry-primary-container)' + '10' : 'var(--morry-surface-lowest)',
+        background: selected ? 'color-mix(in srgb, var(--morry-primary-container) 18%, var(--morry-surface-lowest, #ffffff))' : 'var(--morry-surface-lowest, #ffffff)',
+        boxShadow: selected ? 'var(--morry-shadow-sm)' : 'none',
       }}
     >
-      <span className="text-3xl">{typeof icon === 'string' ? icon : ''}</span>
-      {typeof icon !== 'string' && icon}
-      <p className="font-bold text-sm" style={{ color: 'var(--morry-on-surface)' }}>{label}</p>
-      <p className="text-xs" style={{ color: 'var(--morry-on-surface-variant)' }}>{desc}</p>
+      <div className="flex items-center justify-center h-10">
+        {icon}
+      </div>
+      <div>
+        <p className="font-bold text-sm" style={{ color: 'var(--morry-on-surface)' }}>{label}</p>
+        <p className="text-xs mt-0.5 leading-snug" style={{ color: 'var(--morry-on-surface-variant)' }}>{desc}</p>
+      </div>
       {selected && (
         <div
-          className="w-5 h-5 rounded-full flex items-center justify-center mt-1"
+          className="w-5 h-5 rounded-full flex items-center justify-center mt-1 animate-scale-in shadow-sm"
           style={{ background: 'var(--morry-primary)' }}
         >
           <CheckCircle2 size={12} color="white" />
@@ -421,10 +530,15 @@ function PaymentTile({ id, value, selected, onClick, icon, label, desc }) {
 function VodafoneIcon() {
   return (
     <div
-      className="w-10 h-10 rounded-full flex items-center justify-center text-white text-lg font-extrabold"
-      style={{ background: '#e60000' }}
+      className="w-10 h-10 rounded-xl flex items-center justify-center font-extrabold shadow-sm border"
+      style={{ background: 'var(--morry-primary)', color: 'var(--morry-on-primary)', borderColor: 'transparent' }}
+      title="Vodafone Cash"
     >
-      V
+      <div className="flex items-center gap-1 font-mono text-xs tracking-tight">
+        <Smartphone size={16} />
+        <span>VC</span>
+      </div>
     </div>
   )
 }
+
